@@ -24,7 +24,7 @@ public final class DebugPlayerControls {
     public static boolean clientGod, clientNoclip;
     public static int clientPerkLimit = 4;
     private static final class State {
-        boolean god,noclip,mayfly,flying,phasing; float speed; double x,y,z;
+        boolean god,noclip,flying,phasing; float speed=.05f; double x,y,z;
     }
     public static boolean god(Player player) { return player.level().isClientSide ? clientGod : STATES.containsKey(player.getUUID()) && STATES.get(player.getUUID()).god; }
     public static boolean noclip(Player player) { return player.level().isClientSide ? clientNoclip : STATES.containsKey(player.getUUID()) && STATES.get(player.getUUID()).noclip; }
@@ -35,35 +35,37 @@ public final class DebugPlayerControls {
     }
     public static void setNoclip(ServerPlayer player,boolean enabled) {
         State state=STATES.computeIfAbsent(player.getUUID(),id->new State());
-        if(state.noclip==enabled)return;
+        if(state.noclip&&enabled)return;
         var abilities=player.getAbilities();
         if(enabled){
-            state.mayfly=abilities.mayfly;state.flying=abilities.flying;state.speed=abilities.getFlyingSpeed();
+            state.flying=abilities.flying;state.speed=abilities.getFlyingSpeed();
             state.x=player.getX();state.y=player.getY();state.z=player.getZ();
             player.stopRiding();abilities.mayfly=true;
         }else{
-            moveOutOfSolid(player,state);
-            abilities.mayfly=player.isCreative()||player.isSpectator()||state.mayfly;
-            abilities.flying=player.isSpectator()||abilities.mayfly&&state.flying;abilities.setFlyingSpeed(state.speed);
+            if(state.noclip)moveOutOfSolid(player,state);
+            abilities.mayfly=player.isCreative()||player.isSpectator();
+            abilities.flying=player.isSpectator()||player.isCreative()&&(state.noclip?state.flying:abilities.flying);
+            if(state.noclip)abilities.setFlyingSpeed(state.speed);
         }
         state.noclip=enabled;state.phasing=enabled&&abilities.flying;player.noPhysics=state.phasing||player.isSpectator();player.fallDistance=0;player.onUpdateAbilities();sync(player);
     }
     private static void moveOutOfSolid(ServerPlayer player,State state){
             // Never strand a survival player inside a wall when collision is restored.
-            if(!player.serverLevel().noCollision(player,player.getBoundingBox())){
+            if(!clear(player,player.getBoundingBox())){
                 BlockPos origin=player.blockPosition();boolean found=false;
                 for(int radius=1;radius<=6&&!found;radius++)for(BlockPos pos:BlockPos.betweenClosed(origin.offset(-radius,-radius,-radius),origin.offset(radius,radius,radius))){
                     var box=player.getBoundingBox().move(pos.getX()+.5-player.getX(),pos.getY()-player.getY(),pos.getZ()+.5-player.getZ());
-                    if(player.serverLevel().getWorldBorder().isWithinBounds(pos)&&player.serverLevel().noCollision(player,box)){
+                    if(player.serverLevel().getWorldBorder().isWithinBounds(pos)&&clear(player,box)){
                         player.teleportTo(pos.getX()+.5,pos.getY(),pos.getZ()+.5);found=true;break;
                     }
                 }
                 if(!found)player.teleportTo(state.x,state.y,state.z);
             }
     }
+    private static boolean clear(ServerPlayer player,net.minecraft.world.phys.AABB box){return player.serverLevel().noCollision(player,box)&&!me.cryo.zombierool.block.system.TeleporterOrnament.collisions(player.serverLevel(),null,box,List.of()).iterator().hasNext();}
     public static void applyCollision(Player player){if(noclip(player)){player.noPhysics=player.isSpectator()||player.getAbilities().flying;player.fallDistance=0;if(player instanceof ServerPlayer&&player.getAbilities().flying)STATES.get(player.getUUID()).phasing=true;}}
     public static void reset(ServerPlayer player){
-        if(noclip(player))setNoclip(player,false);
+        setNoclip(player,false);
         STATES.remove(player.getUUID());player.noPhysics=player.isSpectator();sync(player);
     }
     public static void sync(ServerPlayer player){
@@ -91,7 +93,7 @@ public final class DebugPlayerControls {
             if(p.tickCount%20==0&&!Objects.equals(SENT_LIMITS.get(p.getUUID()),WorldConfig.get(p.serverLevel()).getMaxPerks()))sync(p);
         }
     }
-    @SubscribeEvent public static void login(PlayerEvent.PlayerLoggedInEvent e){if(e.getEntity() instanceof ServerPlayer p){STATES.remove(p.getUUID());sync(p);}}
+    @SubscribeEvent public static void login(PlayerEvent.PlayerLoggedInEvent e){if(e.getEntity() instanceof ServerPlayer p)reset(p);}
     // Forge posts logout before PlayerList saves abilities, so restoration is persisted normally.
     @SubscribeEvent public static void logout(PlayerEvent.PlayerLoggedOutEvent e){if(e.getEntity() instanceof ServerPlayer p){reset(p);SENT_LIMITS.remove(p.getUUID());}}
     @SubscribeEvent public static void respawn(PlayerEvent.PlayerRespawnEvent e){if(e.getEntity() instanceof ServerPlayer p)reset(p);}

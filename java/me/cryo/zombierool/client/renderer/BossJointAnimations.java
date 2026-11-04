@@ -9,8 +9,8 @@ import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 
-/** Joint directions retargeted from local T6 xanim files onto our cuboid armature. */
-public final class T6BossAnimations {
+/** Joint animation directions retargeted onto the cuboid armature. */
+public final class BossJointAnimations {
     private record Clip(float fps,float[][] frames){}
     private static final Map<String,Map<String,Clip>> CACHE=new HashMap<>();
     public static boolean apply(boolean panzer,String name,float age,boolean loop,int duration,ModelPart[] parts){
@@ -23,7 +23,7 @@ public final class T6BossAnimations {
                     for(int f=0;f<frames.length;f++){var values=raw.get(f).getAsJsonArray();frames[f]=new float[values.size()];for(int i=0;i<values.size();i++)frames[f][i]=values.get(i).getAsFloat();}
                     result.put(entry.getKey(),new Clip(data.get("fps").getAsFloat(),frames));
                 }return result;
-            }catch(Exception failure){throw new IllegalStateException("Cannot load T6 boss animation "+k,failure);}
+            }catch(Exception failure){throw new IllegalStateException("Cannot load boss joint animation "+k,failure);}
         });
         Clip clip=clips.get(name);if(clip==null)return false;
         float frame=Math.max(0,age)*clip.fps/20;if(!loop&&duration>0)frame=Math.max(0,age)*(clip.frames.length-1)/duration;frame=loop?frame%clip.frames.length:Math.min(frame,clip.frames.length-1);

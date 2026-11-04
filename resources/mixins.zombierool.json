@@ -60,10 +60,12 @@
     "CustomWaterSlabMixin",
     "MatchPauseServerMixin",
     "MatchPausePlayerMixin",
-    "MatchPausePacketMixin"
+    "MatchPausePacketMixin",
+    "TeleporterOrnamentCollisionMixin"
   ],
   "client": [
     "EnvironmentalSuitSkinMixin",
+    "DefenseFadeMixin",
     "EntityTurnMixin",
     "TeleporterInputMixin",
     "TeleporterKeyboardMixin",

@@ -19,8 +19,7 @@ import org.lwjgl.glfw.GLFW;
 import java.util.ArrayList;
 import java.util.List;
 
-public class WaWPauseScreen extends Screen {
-    private static int remembered;
+public class ZRPauseScreen extends Screen {
 
     private final List<Entry> entries = new ArrayList<>();
     private int selected;
@@ -30,7 +29,7 @@ public class WaWPauseScreen extends Screen {
     private int[] rowW = new int[0];
     private int[] rowH = new int[0];
 
-    public WaWPauseScreen() {
+    public ZRPauseScreen() {
         super(Component.translatable("gui.zombierool.pause.title"));
     }
 
@@ -48,10 +47,12 @@ public class WaWPauseScreen extends Screen {
         if (this.minecraft.hasSingleplayerServer() && this.minecraft.getSingleplayerServer() != null && !this.minecraft.getSingleplayerServer().isPublished())
             this.entries.add(new Entry("menu.shareToLan", () -> this.minecraft.setScreen(new net.minecraft.client.gui.screens.ShareToLanScreen(this))));
         this.entries.add(new Entry("gui.zombierool.pause.quit", this::quit));
-        this.selected = Math.min(remembered, this.entries.size() - 1);
+        this.selected = 0;
+        this.lastMouseX = this.lastMouseY = Integer.MIN_VALUE;
         this.rowY = new int[this.entries.size()];
         this.rowW = new int[this.entries.size()];
         this.rowH = new int[this.entries.size()];
+        layoutRowsForScreen();
     }
 
     @Override
@@ -88,6 +89,13 @@ public class WaWPauseScreen extends Screen {
         super.render(g, mouseX, mouseY, partialTick);
     }
 
+    private void layoutRowsForScreen() {
+        int bar = Math.max(28, height / 11);
+        float titleScale = width < 700 ? 2.0f : 2.6f;
+        int titleY = bar + Math.max(22, height / 18);
+        layoutRows(titleY + Math.round(font.lineHeight * titleScale) + Math.max(26, height / 16));
+    }
+
     private String entryLabel(Entry entry) {
         String text = I18n.get(entry.key());
         return entry.key().equals("gui.zombierool.pause.vote") ? text.toUpperCase(java.util.Locale.ROOT) : text;
@@ -121,10 +129,10 @@ public class WaWPauseScreen extends Screen {
     }
 
     private int hit(double mouseX, double mouseY) {
-        int right = this.width - Math.max(28, this.width / 28);
+        int right = this.width - Math.max(36, this.width / 22);
         for (int i = 0; i < this.entries.size(); i++) {
-            int left = Math.min(this.width / 2, right - this.rowW[i] - 24);
-            if (mouseX >= left && mouseX <= this.width && mouseY >= this.rowY[i] && mouseY < this.rowY[i] + this.rowH[i]) {
+            int left = right - this.rowW[i] - 22;
+            if (mouseX >= left && mouseX <= this.width && mouseY >= this.rowY[i] - 3 && mouseY < this.rowY[i] + Math.round(this.font.lineHeight * this.itemScale()) + 3) {
                 return i;
             }
         }
@@ -176,7 +184,6 @@ public class WaWPauseScreen extends Screen {
         int next = Math.floorMod(this.selected + delta, this.entries.size());
         if (next != this.selected) {
             this.selected = next;
-            remembered = next;
             this.play(ZombieroolModSounds.MENU_SLIDER.get(), 0.75F);
         }
     }
@@ -185,7 +192,6 @@ public class WaWPauseScreen extends Screen {
         if (this.selected < 0 || this.selected >= this.entries.size()) {
             return;
         }
-        remembered = this.selected;
         this.play(ZombieroolModSounds.MENU_CLICK.get(), 0.85F);
         this.entries.get(this.selected).action().run();
     }

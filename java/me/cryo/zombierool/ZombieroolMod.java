@@ -55,6 +55,7 @@ public class ZombieroolMod {
         me.cryo.zombierool.block.system.MapAuthorSystem.register(bus);
         me.cryo.zombierool.block.system.LunarStation.register(bus);
         me.cryo.zombierool.block.system.MusicVolume.register(bus);
+        me.cryo.zombierool.block.system.AdjustableLight.register(bus);
         me.cryo.zombierool.gameplay.RemainsCleanup.register();
         me.cryo.zombierool.gameplay.MapWeaponPacks.register();
         me.cryo.zombierool.gameplay.MapWeaponPacks.registerSounds(bus);

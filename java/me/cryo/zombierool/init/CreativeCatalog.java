@@ -11,6 +11,9 @@ import java.util.*;
 public final class CreativeCatalog {
     public enum Category { ALL, TOOLS, SPAWNERS, NAVIGATION, SIGNALS, MACHINES, CRAFTING, COMPONENTS, WEAPONS, MAP_WEAPONS, SUITS, AMBIENCE, QUESTS, BUILDING, DECORATION, TEXTURES }
     private CreativeCatalog(){}
+    // These registry identities only support saved stacks and map-authored recipes.
+    // Bare stacks have neither a map model nor component configuration.
+    private static final Set<String> MAP_RECIPE_ITEMS=Set.of("map_buildable_component","mechanical_greeter_r7yr","ry7r_chassis","ry7r_power_core","ry7r_control_unit");
     private static final Set<String> TOOLS=Set.of("blood_brush","chalk","atmosphere_zone","sound_emitter","particle_emitter");
     private static final Set<String> NAVIGATION=Set.of("path","limit","restrict","zombie_pass","traversal_node","jump_link","crawler_wall_link","one_way_gate","zipline","obstacle_door","damage_barrier","death_barrier","traitor");
     private static final Set<String> MACHINES=Set.of("machine_delivery","ammo_crate","buy_wall_weapon","blind_buy_cabinet","defense_door","defense_wall","glass_defense_door","iron_defense_door","der_wunderfizz","electric_trap","fire_pit","mystery_box","pack_a_punch","perks_a_cola","secret_weapon_rack","teleporter","trap_controller","turret","lunar_helmet_station");
@@ -27,7 +30,7 @@ public final class CreativeCatalog {
         if(p.equals("decor_car")||p.startsWith("decor_car_")||java.util.Set.of("ambient_dca","aircraft_spawner","tornado_generator","decor_tank","decor_plane","decor_helicopter","decor_truck").contains(p))return Category.AMBIENCE;
         if(PROPS.contains(p))return Category.DECORATION;
         if(p.startsWith("maptex_")||p.equals("texture_kit"))return Category.TEXTURES;
-        if(p.equals("music_volume"))return Category.AMBIENCE;
+        if(p.equals("music_volume")||p.equals("adjustable_light"))return Category.AMBIENCE;
         if(TOOLS.contains(p))return Category.TOOLS;
         if(stack.getItem() instanceof SpawnEggItem||p.equals("map_actor_spawn_egg")||p.endsWith("_spawner"))return Category.SPAWNERS;
         if(p.equals("map_actor_marker"))return Category.MACHINES;
@@ -47,7 +50,7 @@ public final class CreativeCatalog {
         return stack.getItem() instanceof BlockItem?Category.BUILDING:Category.TOOLS;
     }
     public static Comparator<ItemStack> order(){return Comparator.comparingInt((ItemStack stack)->category(stack).ordinal()).thenComparing(stack->{var id=ForgeRegistries.ITEMS.getKey(stack.getItem());return id==null?"":id.toString();});}
-    private static boolean hidden(String path){return me.cryo.zombierool.client.MapActorCatalogue.replaces(path)||!me.cryo.zombierool.gameplay.MapWeaponPacks.available(path)|| Set.of("scarlet_guard","creative_icon","buildable_part","buildable_destination","scenery_route_tool","furniture_bed_head","furniture_bed_foot","furniture_hospital_bed_head","furniture_hospital_bed_foot").contains(path)||path.startsWith("maptex_")||path.startsWith("anim_")||path.endsWith("_opened");}
+    private static boolean hidden(String path){return MAP_RECIPE_ITEMS.contains(path)||me.cryo.zombierool.client.MapActorCatalogue.replaces(path)||!me.cryo.zombierool.gameplay.MapWeaponPacks.available(path)|| Set.of("scarlet_guard","creative_icon","buildable_part","buildable_destination","scenery_route_tool","furniture_bed_head","furniture_bed_foot","furniture_hospital_bed_head","furniture_hospital_bed_foot").contains(path)||path.startsWith("maptex_")||path.startsWith("anim_")||path.endsWith("_opened");}
     @SubscribeEvent(priority=EventPriority.LOWEST)
     public static void fill(BuildCreativeModeTabContentsEvent event){
         if(!event.getTabKey().location().toString().equals("zombierool:zb_rct"))return;

@@ -21,6 +21,7 @@ class TacZImpl {
         public static void repairLegacyPapNames(net.minecraftforge.event.TickEvent.PlayerTickEvent event){
             if(event.phase!=net.minecraftforge.event.TickEvent.Phase.END||event.player.level().isClientSide||event.player.tickCount%20!=0)return;
             for(var stack:event.player.getInventory().items){
+                if(stack.getItem() instanceof com.tacz.guns.api.item.IGun gun)com.tacz.guns.api.TimelessAPI.getCommonGunIndex(gun.getGunId(stack)).ifPresent(index->{var data=index.getGunData();if(data.getScript()!=null&&data.getScript().getPath().contains("dual_wield")&&!data.getFireModeSet().stream().anyMatch(mode->mode.name().equals(stack.getOrCreateTag().getString("GunFireMode"))))applyUnmappedTaczProperties(stack,gun.getGunId(stack));});
                 if(stack.isEmpty()||!(stack.getItem() instanceof com.tacz.guns.api.item.IGun)||!me.cryo.zombierool.core.system.WeaponFacade.isPackAPunched(stack)||!stack.hasCustomHoverName())continue;
                 var def=me.cryo.zombierool.core.system.WeaponFacade.getDefinition(stack);if(def==null||def.pap.name==null||def.pap.name.isBlank())continue;
                 String stored=stack.getHoverName().getString();if(stored.equals(def.pap.name)||stored.equals("§d"+def.pap.name))stack.setHoverName(net.minecraft.network.chat.Component.translatable(def.pap.name).withStyle(net.minecraft.ChatFormatting.LIGHT_PURPLE));
@@ -444,6 +445,7 @@ class TacZImpl {
         }
 
         net.minecraft.resources.ResourceLocation gunId = new net.minecraft.resources.ResourceLocation(tag.getString("GunId"));
+        applyUnmappedTaczProperties(stack,gunId);
         String validMag = findValidExtendedMag(gunId);
         if (validMag != null && def==null) {
             net.minecraft.nbt.CompoundTag attTag = new net.minecraft.nbt.CompoundTag();
@@ -750,7 +752,8 @@ class TacZImpl {
                     } else {
                         newFireModes.add(com.tacz.guns.api.item.gun.FireMode.SEMI);
                     }
-                    setFieldValue(gunData, "fireModeSet", newFireModes);
+                    // Scripted dual-wield packs dispatch only the modes declared by their script.
+                    if(gunData.getScript()==null||!gunData.getScript().getPath().contains("dual_wield"))setFieldValue(gunData, "fireModeSet", newFireModes);
 
                     com.tacz.guns.resource.pojo.data.gun.BulletData bulletData = gunData.getBulletData();
                     if (bulletData != null) {

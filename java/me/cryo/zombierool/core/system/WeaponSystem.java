@@ -639,7 +639,7 @@ public class WeaponSystem {
 
             if (!isAkimbo(stack) && player.getCooldowns().isOnCooldown(this)) return;
             if (getOrCreateTag(stack).getInt(TAG_BURST_SHOTS_LEFT) > 0) return;
-            if (now - lastFire < getFireRate(stack, player) - 1) return;
+            if (now >= lastFire && now - lastFire < getFireRate(stack, player) - 1) return;
 
             int burstCount = currentDef.burst.count;
             if (isPackAPunched(stack) && currentDef.pap.burst_count_override > 0) {

@@ -358,6 +358,17 @@ public class PlayerDownManager {
         }
     }
 
+    /** Map challenges can revive a downed player through the same inventory/state reset. */
+    public static boolean reviveFromScript(ServerPlayer player) {
+        if (!isPlayerDown(player.getUUID())) return false;
+        var level=player.serverLevel();
+        for(var reviver:new ArrayList<>(reviverToDownPlayer.keySet()))
+            if(player.getUUID().equals(reviverToDownPlayer.get(reviver)))cancelRevive(level,reviver);
+        soloQuickRevivePlayers.remove(player.getUUID());
+        completeSoloQuickRevive(player,level);
+        return true;
+    }
+
     private static void completeSoloQuickRevive(ServerPlayer player, ServerLevel level) {
         playersDown.remove(player.getUUID());
         NetworkHandler.INSTANCE.send(PacketDistributor.ALL.noArg(), new S2CPlayerDownPacket(false, player.getUUID()));

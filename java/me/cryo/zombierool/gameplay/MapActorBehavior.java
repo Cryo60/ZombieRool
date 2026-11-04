@@ -77,7 +77,7 @@ public final class MapActorBehavior {
         return java.util.stream.Stream.concat(level.players().stream(),level.getEntitiesOfClass(LivingEntity.class,mob.getBoundingBox().inflate(radius),target->!(target instanceof ServerPlayer)).stream()).filter(target->eligible(mob,target,radius)).min(java.util.Comparator.comparingDouble((LivingEntity target)->gapSquared(mob,target))).orElse(null);
     }
     @net.minecraftforge.eventbus.api.SubscribeEvent public static void hit(net.minecraftforge.event.entity.living.LivingDamageEvent e){
-        if(e.getAmount()>0&&e.getEntity() instanceof Mob mob&&MapActors.owns(mob)&&e.getSource().getEntity() instanceof LivingEntity attacker&&(pursuable(mob,attacker)||faction(mob).equals("neutral")&&attacker!=mob&&attacker.isAlive()&&(!(attacker instanceof ServerPlayer player)||eligible(player)))){mob.getPersistentData().putUUID("MapRetaliation",attacker.getUUID());mob.setTarget(attacker);}
+        if(e.getAmount()>0&&e.getEntity() instanceof Mob mob&&MapActors.owns(mob)&&e.getSource().getEntity() instanceof LivingEntity attacker&&(pursuable(mob,attacker)||faction(mob).equals("neutral")&&attacker!=mob&&attacker.isAlive()&&(!(attacker instanceof ServerPlayer player)||eligible(player)))){mob.getPersistentData().putUUID("MapRetaliation",attacker.getUUID());NativeMapActors.setTarget(mob,attacker);}
     }
     @net.minecraftforge.eventbus.api.SubscribeEvent public static void factions(net.minecraftforge.event.entity.living.LivingEvent.LivingTickEvent e){
         if(!(e.getEntity() instanceof Mob mob)||!(mob.level() instanceof ServerLevel level)||MapActors.owns(mob)||mob.tickCount%2!=0||!faction(mob).equals("scourge")||WaveManager.isPausedByPlayer())return;

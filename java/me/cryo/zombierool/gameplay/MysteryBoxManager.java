@@ -33,6 +33,14 @@ public class MysteryBoxManager extends SavedData {
     public static final Set<Item> WONDER_WEAPONS = new HashSet<>();
 
     public boolean isLocked = false;
+    public BlockPos firstLocation;
+    private final Set<BlockPos> excludedFirstLocations=new HashSet<>();
+    public boolean isFirstLocationExcluded(BlockPos pos){return excludedFirstLocations.contains(pos);}
+    public boolean hasInitialLocationSettings(){return firstLocation!=null||!excludedFirstLocations.isEmpty();}
+    public void setFirstLocationExcluded(BlockPos pos,boolean excluded){
+        if(excluded){excludedFirstLocations.add(pos.immutable());if(pos.equals(firstLocation))firstLocation=null;}
+        else excludedFirstLocations.remove(pos);setDirty();
+    }
 
     public static class MysteryBoxPair {
         public BlockPos mainPartPos;
@@ -104,6 +112,8 @@ public class MysteryBoxManager extends SavedData {
     public static MysteryBoxManager load(CompoundTag nbt) {
         MysteryBoxManager manager = new MysteryBoxManager();
         manager.isLocked = nbt.getBoolean("IsLocked");
+        for(long pos:nbt.getLongArray("ExcludedFirstLocations"))manager.excludedFirstLocations.add(BlockPos.of(pos));
+        if(nbt.contains("FirstLocation"))manager.firstLocation=BlockPos.of(nbt.getLong("FirstLocation"));
         if (nbt.contains("CurrentActiveMysteryBoxPair")) {
             manager.currentActiveMysteryBoxPair = MysteryBoxPair.load(nbt.getCompound("CurrentActiveMysteryBoxPair"));
         }
@@ -119,6 +129,8 @@ public class MysteryBoxManager extends SavedData {
     @Override
     public CompoundTag save(CompoundTag compound) {
         compound.putBoolean("IsLocked", isLocked);
+        compound.putLongArray("ExcludedFirstLocations",excludedFirstLocations.stream().mapToLong(BlockPos::asLong).toArray());
+        if(firstLocation!=null)compound.putLong("FirstLocation",firstLocation.asLong());
         if (currentActiveMysteryBoxPair != null) {
             compound.put("CurrentActiveMysteryBoxPair", currentActiveMysteryBoxPair.save());
         }
@@ -256,13 +268,16 @@ public class MysteryBoxManager extends SavedData {
 
         List<MysteryBoxPair> availableLocations = new ArrayList<>();
         for(MysteryBoxPair pair : this.registeredMysteryBoxLocations) {
-            if(!worldConfig.isMysteryBoxExcluded(pair.mainPartPos)) {
+            if(!isFirstLocationExcluded(pair.mainPartPos)&&(pair.mainPartPos.equals(firstLocation)||!worldConfig.isMysteryBoxExcluded(pair.mainPartPos))) {
                 availableLocations.add(pair);
             }
         }
-        if (availableLocations.isEmpty()) availableLocations.addAll(this.registeredMysteryBoxLocations);
+        if (availableLocations.isEmpty()) for(var pair:registeredMysteryBoxLocations)if(!isFirstLocationExcluded(pair.mainPartPos))availableLocations.add(pair);
+        // Explicit initial exclusions are never undone by the legacy relocation fallback.
+        if(availableLocations.isEmpty())return;
 
-        MysteryBoxPair chosenPairForActivation = availableLocations.get(random.nextInt(availableLocations.size()));
+        MysteryBoxPair chosenPairForActivation = availableLocations.stream().filter(pair->pair.mainPartPos.equals(firstLocation)).findFirst()
+            .orElseGet(()->availableLocations.get(random.nextInt(availableLocations.size())));
 
         level.setBlock(chosenPairForActivation.mainPartPos, MysteryBoxSystem.MYSTERY_BOX.get().defaultBlockState()
             .setValue(MysteryBoxBlock.FACING, chosenPairForActivation.facing)

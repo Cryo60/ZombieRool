@@ -73,7 +73,7 @@ public class WeaponEventHandler {
                     if (gun.isAkimbo(stack)) {
                         if (attackDown) {
                             long lastFireLeft = stack.getOrCreateTag().getLong("LastFireLeftClient");
-                            if (now - lastFireLeft >= gun.getFireRate(stack, mc.player)) {
+                            if (now < lastFireLeft || now - lastFireLeft >= gun.getFireRate(stack, mc.player)) {
                                 NetworkHandler.INSTANCE.sendToServer(new C2SShootPacket(0f, true));
                                 stack.getOrCreateTag().putLong("LastFireLeftClient", now);
                                 if (canClientShoot(gun, stack, mc.player, true)) applyRecoil(mc.player, gun, stack);
@@ -81,7 +81,7 @@ public class WeaponEventHandler {
                         }
                         if (useDown) {
                             long lastFireRight = stack.getOrCreateTag().getLong("LastFireRightClient");
-                            if (now - lastFireRight >= gun.getFireRate(stack, mc.player)) {
+                            if (now < lastFireRight || now - lastFireRight >= gun.getFireRate(stack, mc.player)) {
                                 NetworkHandler.INSTANCE.sendToServer(new C2SShootPacket(0f, false));
                                 stack.getOrCreateTag().putLong("LastFireRightClient", now);
                                 if (canClientShoot(gun, stack, mc.player, false)) applyRecoil(mc.player, gun, stack);
@@ -90,7 +90,7 @@ public class WeaponEventHandler {
                     } else {
                         if (attackDown) {
                             long lastFire = stack.getOrCreateTag().getLong("LastFireClient");
-                            if (now - lastFire >= gun.getFireRate(stack, mc.player)) {
+                            if (now < lastFire || now - lastFire >= gun.getFireRate(stack, mc.player)) {
                                 NetworkHandler.INSTANCE.sendToServer(new C2SShootPacket(0f, false));
                                 stack.getOrCreateTag().putLong("LastFireClient", now);
                                 if (canClientShoot(gun, stack, mc.player, false)) applyRecoil(mc.player, gun, stack);

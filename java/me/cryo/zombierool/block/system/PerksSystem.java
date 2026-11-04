@@ -419,7 +419,7 @@ public class PerksSystem {
             }
         }
 
-        public void setSavedPrice(int p) { this.savedPrice = p; setChanged(); if (this.level != null) this.level.sendBlockUpdated(this.worldPosition, this.getBlockState(), this.getBlockState(), 3); }
+        public void setSavedPrice(int p) { this.savedPrice = Math.max(0,Math.min(10000000,p)); setChanged(); if (this.level != null) this.level.sendBlockUpdated(this.worldPosition, this.getBlockState(), this.getBlockState(), 3); }
 
         public void setSavedPerkId(String id) {
             this.savedPerkId = id;
@@ -524,6 +524,7 @@ public class PerksSystem {
                     }
                 }
             }
+            this.addRenderableWidget(Button.builder(Component.translatable("gui.zombierool.object.button"),b->{String price=prix_input.getValue();int selected=currentPerkIndex;me.cryo.zombierool.client.gui.MapObjectScreen.request(menu.pos,this,()->{prix_input.setValue(price);currentPerkIndex=selected;});}).bounds(startX+186,startY+178,68,20).build());
             this.addRenderableWidget(prix_input);
             this.addRenderableWidget(Button.builder(Component.translatable("gui.zombierool.block_power.button"),button->{
                 String price=prix_input.getValue();int selected=currentPerkIndex;

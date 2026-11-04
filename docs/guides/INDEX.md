@@ -1,13 +1,13 @@
 # ZombieRool — Guides
 
-English setup guides for ZombieRool 26.7.
+English setup guides for ZombieRool 26.7.1.
 
 Configure in Creative, save, then test a real match and its reset. Menu wording varies with the game language; key bindings are configurable defaults.
 
 - [Getting started](01-Getting-Started.md)
 - [Buildables and workbenches](02-Buildables.md)
 - [Portable equipment and Warden Locks](03-Portable-Equipment-and-Locks.md)
-- [Skies, sounds and atmosphere presets](04-Skies-Sounds-and-Presets.md)
+- [Skies, sounds, adjustable lighting and atmosphere presets](04-Skies-Sounds-and-Presets.md)
 - [Suits, gravity and underwater maps](05-Suits-Gravity-and-Underwater.md)
 - [Enemies, bosses and special rounds](06-Enemies-and-Bosses.md)
 - [Perk roulettes and sky deliveries](07-Machine-Delivery.md)

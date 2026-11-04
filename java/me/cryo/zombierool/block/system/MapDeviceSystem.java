@@ -278,7 +278,7 @@ public final class MapDeviceSystem {
         }
         private boolean lineClear(Vec3 start,Vec3 end,net.minecraft.world.entity.Entity entity) {
             return !Boolean.TRUE.equals(BlockGetter.traverseBlocks(start,end,entity,(e,p) -> {
-                if(p.equals(worldPosition))return null;
+                if(p.equals(worldPosition) || level.getBlockState(p).getBlock() instanceof DeviceBlock)return null;
                 var shape=level.getBlockState(p).getCollisionShape(level,p,CollisionContext.of(e));
                 return !shape.isEmpty() && shape.clip(start,end,p)!=null ? Boolean.TRUE : null;
             },e -> Boolean.FALSE));

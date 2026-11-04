@@ -19,7 +19,7 @@ import org.lwjgl.glfw.GLFW;
 import java.util.ArrayList;
 import java.util.List;
 
-public class WaWMainMenuScreen extends Screen {
+public class ZRMainMenuScreen extends Screen {
     private static final String TITLE = "ZOMBIEROOL";
     private static int remembered;
 
@@ -32,7 +32,7 @@ public class WaWMainMenuScreen extends Screen {
     private int[] rowW = new int[0];
     private int[] rowH = new int[0];
 
-    public WaWMainMenuScreen() {
+    public ZRMainMenuScreen() {
         super(Component.literal(TITLE));
     }
 
@@ -40,16 +40,16 @@ public class WaWMainMenuScreen extends Screen {
     protected void init() {
         this.addRenderableWidget(net.minecraft.client.gui.components.Button.builder(Component.literal("Minecraft menu"), b -> MainMenuExtensions.openVanilla()).bounds(8, this.height-28, 140, 20).build());
         this.entries.clear();
-        this.entries.add(new Entry("gui.zombierool.waw.solo", () -> this.minecraft.setScreen(new SelectWorldScreen(this))));
-        this.entries.add(new Entry("gui.zombierool.waw.multi", () -> this.minecraft.setScreen(new JoinMultiplayerScreen(this))));
-        this.entries.add(new Entry("gui.zombierool.waw.maps", () -> this.minecraft.setScreen(new MapDownloaderScreen(this))));
-        this.entries.add(new Entry("gui.zombierool.waw.career", () -> this.minecraft.setScreen(new CareerScreen(this))));
+        this.entries.add(new Entry("gui.zombierool.menu.solo", () -> this.minecraft.setScreen(new SelectWorldScreen(this))));
+        this.entries.add(new Entry("gui.zombierool.menu.multi", () -> this.minecraft.setScreen(new JoinMultiplayerScreen(this))));
+        this.entries.add(new Entry("gui.zombierool.menu.maps", () -> this.minecraft.setScreen(new MapDownloaderScreen(this))));
+        this.entries.add(new Entry("gui.zombierool.menu.career", () -> this.minecraft.setScreen(new CareerScreen(this))));
         if (ModList.get().isLoaded("tacz")) {
-            this.entries.add(new Entry("gui.zombierool.waw.tacz", () -> this.minecraft.setScreen(new TacZPackDownloaderScreen(this))));
+            this.entries.add(new Entry("gui.zombierool.menu.tacz", () -> this.minecraft.setScreen(new TacZPackDownloaderScreen(this))));
         }
-        this.entries.add(new Entry("gui.zombierool.waw.options", () -> this.minecraft.setScreen(new OptionsScreen(this, this.minecraft.options))));
-        this.entries.add(new Entry("gui.zombierool.waw.mods", () -> this.minecraft.setScreen(new ModListScreen(this))));
-        this.entries.add(new Entry("gui.zombierool.waw.quit", () -> this.minecraft.stop()));
+        this.entries.add(new Entry("gui.zombierool.menu.options", () -> this.minecraft.setScreen(new OptionsScreen(this, this.minecraft.options))));
+        this.entries.add(new Entry("gui.zombierool.menu.mods", () -> this.minecraft.setScreen(new ModListScreen(this))));
+        this.entries.add(new Entry("gui.zombierool.menu.quit", () -> this.minecraft.stop()));
         this.selected = Math.min(remembered, this.entries.size() - 1);
         this.rowY = new int[this.entries.size()];
         this.rowW = new int[this.entries.size()];
@@ -90,7 +90,7 @@ public class WaWMainMenuScreen extends Screen {
     }
 
     private void drawBackdrop(GuiGraphics g, float partialTick) {
-        if(DestroyedEarthMenu.ACTIVE)DestroyedEarthMenu.draw(g,this.width,this.height);else WaWMenuBackdrop.draw(g, this.width, this.height, this.ticks + partialTick);
+        if(DestroyedEarthMenu.ACTIVE)DestroyedEarthMenu.draw(g,this.width,this.height);else ZRMenuBackdrop.draw(g, this.width, this.height, this.ticks + partialTick);
     }
 
     private void drawWordmark(GuiGraphics g) {

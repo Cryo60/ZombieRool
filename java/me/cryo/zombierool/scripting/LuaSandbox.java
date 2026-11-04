@@ -19,6 +19,12 @@ public final class LuaSandbox {
         public void reset() { deadline=System.nanoTime()+150_000_000; remaining=500_000; }
         /** Map startup performs bounded file/quest setup before gameplay begins. */
         public void resetStartup() { deadline=System.nanoTime()+2_000_000_000L; remaining=500_000; }
+        /** Native world operations cannot be interrupted by the VM instruction hook.
+         * Charge their Lua caller for VM work, rather than class loading/chunk I/O. */
+        public org.luaj.vm2.Varargs nativeCall(java.util.function.Supplier<org.luaj.vm2.Varargs> action) {
+            long started=System.nanoTime();
+            try{return action.get();}finally{deadline+=System.nanoTime()-started;}
+        }
         @Override public void onInstruction(int pc,org.luaj.vm2.Varargs args,int top) {
             if (--remaining<=0 || System.nanoTime()>deadline) throw new BudgetExceeded();
             super.onInstruction(pc,args,top);

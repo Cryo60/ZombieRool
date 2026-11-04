@@ -2,14 +2,14 @@ package me.cryo.zombierool.client.gui;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.resources.ResourceLocation;
 /** Bundled screenshots, with a slow pan and a gentle transition. No world rendering. */
-public final class WaWMenuBackdrop {
+public final class ZRMenuBackdrop {
     private static final ResourceLocation[] VIEWS={
         new ResourceLocation("zombierool","textures/gui/panorama/view_0.png"),
         new ResourceLocation("zombierool","textures/gui/panorama/view_1.png"),
         new ResourceLocation("zombierool","textures/gui/panorama/view_2.png")};
     private static final long EPOCH=net.minecraft.Util.getMillis();
     private static int released=-1;
-    private WaWMenuBackdrop(){}
+    private ZRMenuBackdrop(){}
     public static void draw(GuiGraphics g,int w,int h,float ignored){
         float seconds=(net.minecraft.Util.getMillis()-EPOCH)/1000f;
         int cycle=(int)(seconds/18),current=Math.floorMod(cycle,VIEWS.length),next=(current+1)%VIEWS.length;

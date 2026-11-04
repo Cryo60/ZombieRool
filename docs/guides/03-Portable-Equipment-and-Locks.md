@@ -33,3 +33,5 @@ It needs no external power and shoots visible enemies with fixed damage. Players
 An uncollected key can despawn and drop again from another eligible boss while still needed. A new match restores locks and clears the team's key.
 
 [All guides](INDEX.md)
+
+During a match, a nearby defense becomes transparent only after you keep looking toward it for two seconds. Looking away immediately restores opacity and restarts that delay. Both halves of a defense door use the same rule.

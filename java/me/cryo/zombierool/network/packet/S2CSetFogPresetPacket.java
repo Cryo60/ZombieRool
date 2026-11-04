@@ -13,6 +13,7 @@ public class S2CSetFogPresetPacket {
 	private final float r, g, b, near, far;
 	private final boolean outdoorsOnly;
     private net.minecraft.nbt.CompoundTag options;
+    public S2CSetFogPresetPacket withOptions(net.minecraft.nbt.CompoundTag value){options=me.cryo.zombierool.config.FogOptions.sanitize(value);return this;}
 
 	public S2CSetFogPresetPacket(String preset, float r, float g, float b, float near, float far) {
 	    this(preset, r, g, b, near, far, false);

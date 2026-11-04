@@ -69,3 +69,4 @@ mcreator.gradle
 /hotfixes/
 /docs/*
 !/docs/guides/
+!/docs/releases/

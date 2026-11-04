@@ -42,11 +42,11 @@ public final class TransportScreen extends Screen {
     private boolean explicitClose;
     private CompoundTag original;
 
-    private static final Set<String> BOOLEANS=Set.of("bidirectional","redstone","rewardAll","invisible","enabled","allMobs","allowPlayers","requiresPower","requiresLink","allPlayers","automatic","relink","sharedCooldown","jumpOnly","redistributeMobs","startRoundsOnArrival","enterOutnumberedOnArrival");
+    private static final Set<String> BOOLEANS=Set.of("ornament","showReturnCountdown","bidirectional","redstone","rewardAll","invisible","enabled","allMobs","allowPlayers","requiresPower","requiresLink","allPlayers","automatic","relink","sharedCooldown","jumpOnly","redistributeMobs","startRoundsOnArrival","enterOutnumberedOnArrival");
 
     private static final Set<String> INTS=Set.of("unlockAfterSeconds","chewTime","souls","rewardPoints","rewardCount","rewardChannel","resetAfter","gateWidth","gateHeight","channelDuration","chargeTime","duration","cost","linkTimeout","stay","secretStay","cooldown","papLinks","requiredSwitches");
 
-    private static final Set<String> DOUBLES=Set.of("radius","clearance","secretChance","yaw");
+    private static final Set<String> DOUBLES=Set.of("radius","clearance","secretChance","yaw","ornamentYaw","ornamentScale");
 
     private static final String[] SECTIONS={"route","activation","linking","journey","advanced","channels","timing"};
 
@@ -58,9 +58,9 @@ public final class TransportScreen extends Screen {
 
         {"linkTimeout","relink","cooldown","sharedCooldown","automatic","jumpOnly"},
 
-        {"stay","secretIds","secretStay","secretChance","invisible","yaw","arrivalAtmospherePreset"},
+        {"stay","secretIds","secretStay","secretChance","invisible","yaw","arrivalAtmospherePreset","arrivalFogPreset","showReturnCountdown"},
 
-        {"condition","blockedCondition","requiredSwitches","papLinks","startRoundsOnArrival","enterOutnumberedOnArrival"},
+        {"condition","blockedCondition","requiredSwitches","papLinks","startRoundsOnArrival","enterOutnumberedOnArrival","ornament","ornamentYaw","ornamentScale"},
         {"enableChannels","disableChannels","channelDuration","redistributeMobs"},
         {"unlockAfterSeconds"}
 
@@ -105,7 +105,7 @@ public final class TransportScreen extends Screen {
         if(page==0&&sw)return new String[]{"role","id","channel","condition","enabled","requiresPower"};
 
         if(page==5||page==6)return TELEPORTER[page];
-        if(receiver)return page==1?new String[]{"enabled","requiresPower"}:page==2?new String[]{"cooldown","sharedCooldown"}:page==3?new String[]{"invisible","yaw","arrivalAtmospherePreset"}:new String[]{"condition","blockedCondition","startRoundsOnArrival","enterOutnumberedOnArrival"};
+        if(receiver)return page==1?new String[]{"enabled","requiresPower"}:page==2?new String[]{"cooldown","sharedCooldown"}:page==3?new String[]{"invisible","yaw","arrivalAtmospherePreset","arrivalFogPreset"}:new String[]{"condition","blockedCondition","startRoundsOnArrival","enterOutnumberedOnArrival","ornament","ornamentYaw","ornamentScale"};
 
         return TELEPORTER[page];
 
@@ -140,6 +140,14 @@ public final class TransportScreen extends Screen {
 
             if(BOOLEANS.contains(key))addRenderableWidget(Button.builder(value(key),b->{draft.putBoolean(key,!draft.getBoolean(key));b.setMessage(value(key));}).bounds(x,y+10,column,20).tooltip(tooltip).build());
 
+            else if(key.equals("arrivalFogPreset")){
+                labels.put(key,new int[]{x,y});String chosen=draft.getString(key);
+                addRenderableWidget(Button.builder(chosen.isEmpty()||chosen.equals("@map")?tr("fog."+(chosen.isEmpty()?"keep":"map")):Component.literal(chosen),b->{
+                    if(!capture())return;
+                    var ids=new ArrayList<String>(me.cryo.zombierool.gameplay.TeleporterFog.PRESETS);ids.addAll(me.cryo.zombierool.configuration.CustomFogManager.getCustomPresets().keySet());ids.add("");ids.add("@map");
+                    minecraft.setScreen(new FogPresetPickerScreen(this,ids,chosen,id->{draft.putString(key,id);var fog=me.cryo.zombierool.configuration.CustomFogManager.getCustomPresets().get(id);var options=new CompoundTag();if(fog!=null){options.putFloat("r",fog.r);options.putFloat("g",fog.g);options.putFloat("b",fog.b);options.putFloat("near",fog.near);options.putFloat("far",fog.far);options.put("options",me.cryo.zombierool.configuration.CustomFogManager.options(fog));draft.putString(key,"custom");}draft.put("arrivalFogSettings",options);rebuildWidgets();}));
+                }).bounds(x,y+12,column,20).tooltip(tooltip).build());
+            }
             else if(key.equals("arrivalAtmospherePreset")){
                 labels.put(key,new int[]{x,y});String selected=draft.getString(key);Component name=tr(selected.equals("@map")?"atmosphere.map":"atmosphere.keep");for(var tag:packet.config().getList("_atmospherePresets",10)){var row=(CompoundTag)tag;if(row.getString("id").equals(selected))name=Component.literal(row.getString("name"));}
                 addRenderableWidget(Button.builder(name,b->{if(capture())minecraft.setScreen(new AtmospherePresetPickerScreen(this,packet.config().getList("_atmospherePresets",10),draft.getString(key),id->{draft.putString(key,id);rebuildWidgets();}));}).bounds(x,y+12,column,20).tooltip(tooltip).build());
@@ -152,7 +160,9 @@ public final class TransportScreen extends Screen {
 
                 CompoundTag preset=TeleporterConfig.defaults(modes[next]);
 
-                for(String keep:new String[]{"id","channel","destination","returnId","secretIds","role","arrivalAtmospherePreset"})preset.putString(keep,draft.getString(keep));
+                for(String keep:new String[]{"id","channel","destination","returnId","secretIds","role","arrivalAtmospherePreset","arrivalFogPreset"})preset.putString(keep,draft.getString(keep));
+                preset.put("arrivalFogSettings",draft.getCompound("arrivalFogSettings").copy());
+                for(String keep:new String[]{"ornamentYaw","ornamentScale"})preset.putDouble(keep,draft.getDouble(keep));
 
                 preset.putBoolean("invisible",draft.getBoolean("invisible"));draft=preset;rebuildWidgets();
 

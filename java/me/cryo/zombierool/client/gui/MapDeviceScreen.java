@@ -42,6 +42,7 @@ public final class MapDeviceScreen extends Screen {
     private boolean emitter() { return packet.kind().equals("SOUND") || packet.kind().equals("PARTICLE"); }
     @Override protected void init() {
         fields.clear(); rows.clear(); panelWidth=Math.min(620,width-24); left=(width-panelWidth)/2; top=12;
+        if(!emitter())addRenderableWidget(Button.builder(Component.translatable("gui.zombierool.object.button"),b->{if(capture())MapObjectScreen.request(packet.pos(),this,null);}).bounds(left+8,top+30,100,20).build());
         int fieldWidth=emitter() ? panelWidth/2-16 : panelWidth-16;
         if(emitter()) {
             effect=new EditBox(font,left+8,top+30,panelWidth-16,20,tr("effect")); effect.setMaxLength(512); effect.setValue(values.getString("effect")); addRenderableWidget(effect);

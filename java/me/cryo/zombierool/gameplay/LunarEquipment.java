@@ -128,7 +128,7 @@ public final class LunarEquipment {
         p.setAirSupply(Math.round(p.getMaxAirSupply()*air/(float)capacity));
         if(n.getDouble("gravity")!=gravity)dirty=true;n.putDouble("gravity",gravity);
         if(suffocating&&air==0&&p.tickCount%20==0)p.hurt(p.damageSources().drown(),2);
-        if(equipped(p)&&p.isAlive()&&p.tickCount%80==0)sound(p,"helmet_breath",.25f);
+        if(equipped(p)&&p.isAlive()&&p.tickCount%84==0)sound(p,"helmet_breath",.25f);
         if(dirty||p.tickCount%(suffocating?5:20)==0)sync(p);
     }
     public static void applyGravity(net.minecraft.world.entity.LivingEntity p,double gravity){

@@ -28,6 +28,7 @@ public class ZRClientSetup {
                 () -> new net.minecraftforge.client.ConfigScreenHandler.ConfigScreenFactory(
                         (minecraft, parent) -> new me.cryo.zombierool.client.gui.ZRConfigScreen(parent)));
 	    event.enqueueWork(() -> {
+            if(net.minecraftforge.fml.ModList.get().isLoaded("embeddium"))DefenseFadeEmbeddium.register();
 	        for (RegistryObject<Block> blockRegistryObject : ZRBlocks.CUTOUT_BLOCKS) {
 	            ItemBlockRenderTypes.setRenderLayer(blockRegistryObject.get(), RenderType.cutout());
 	        }

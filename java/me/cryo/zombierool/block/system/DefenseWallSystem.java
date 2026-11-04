@@ -132,13 +132,10 @@ public class DefenseWallSystem {
 
     public static boolean bulletsPass(BlockState state) {
         if (state.getBlock() instanceof DefenseWallBlock) {
-            if (state.getValue(DefenseWallBlock.PERMANENTLY_OPEN)) return true;
-            return state.getValue(DefenseWallBlock.STAGE) < 7;
+            return true;
         }
         if (state.getBlock() instanceof DefenseWallDummyBlock) {
-            if (state.getValue(DefenseWallDummyBlock.STAGE) >= 7) return false;
-            WallPart part = state.getValue(DefenseWallDummyBlock.PART);
-            return part == WallPart.BOTTOM_CENTER || part == WallPart.TOP_CENTER;
+            return true;
         }
         return false;
     }
@@ -412,6 +409,7 @@ public class DefenseWallSystem {
         }
         @Override
         public RenderShape getRenderShape(BlockState state) {
+
             if (state.getValue(PERMANENTLY_OPEN)) return RenderShape.INVISIBLE;
             return RenderShape.MODEL;
         }
@@ -556,6 +554,7 @@ public class DefenseWallSystem {
         }
         @Override
         public RenderShape getRenderShape(BlockState state) {
+
             return RenderShape.MODEL;
         }
         protected VoxelShape createWallShape(BlockState state) {

@@ -36,3 +36,11 @@ Minecraft region files, `level.dat` and player data are outside this layout migr
 4. Start/end a match, reopen the world and confirm reset behavior. Avoid packaging personal tokens, launcher credentials or machine-specific paths.
 
 [Lua](12-Lua-and-Addons.md) · [Weapon packs](18-Map-Weapon-Packs-and-Armor.md) · [All guides](INDEX.md)
+
+## Complete Map Config JSON
+
+`zombierool/config/settings.json` uses schema version 2. `settings` contains all editable Map Config fields as nested JSON, including special-enemy and addon settings. `atmosphere` contains the authored atmosphere and its preset library. Block placements and live match state remain in world SavedData.
+
+Close the world before editing the JSON. Changes load when the world opens; saving or resetting settings in the menu updates the file. Existing partial JSON files are imported and backed up as `settings.legacy-<timestamp>.json` before export to the complete format. Keep `schemaVersion`, `settings` and `atmosphere`; edit their values rather than pasting an SNBT string.
+
+`zombierool/match_journal.nbt` is an automatic restoration journal, not Map Config. It records original blocks, block-entity data and price overlays changed during a match so they can be restored at match end or world reload.

@@ -428,7 +428,7 @@ public class KeyInputHandler {
                 BlockEntity be = level.getBlockEntity(pos);
                 if (be instanceof MysteryBoxBlockEntity mysteryBox) {
                     if (mysteryBox.getBoxState() == 0) {
-                        return new InteractionCandidate(pos, InteractionType.MYSTERY_BOX, Component.translatable("message.zombierool.mystery_box.buy", actionKey, 950).withStyle(ChatFormatting.WHITE));
+                        return new InteractionCandidate(pos, InteractionType.MYSTERY_BOX, Component.translatable("message.zombierool.mystery_box.buy", actionKey, mysteryBox.getConfiguredPrice()).withStyle(ChatFormatting.WHITE));
                     } else if (mysteryBox.getBoxState() == 1) {
                         return new InteractionCandidate(pos, InteractionType.MYSTERY_BOX, Component.translatable("message.zombierool.mystery_box.searching").withStyle(ChatFormatting.YELLOW));
                     } else if (mysteryBox.getBoxState() == 2 && !mysteryBox.isTeddy()) {

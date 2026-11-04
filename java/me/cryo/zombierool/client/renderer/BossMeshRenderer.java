@@ -13,7 +13,7 @@ import java.io.*;
 import java.util.*;
 import java.util.zip.GZIPInputStream;
 
-/** Original polygon meshes and weighted COD skeletal animation; no cuboid substitution. */
+/** Polygon meshes with weighted skeletal animation. */
 public final class BossMeshRenderer extends EntityRenderer<SpecialEnemyEntity> {
     private final String kind;
     private Mesh mesh;

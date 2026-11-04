@@ -38,6 +38,20 @@ import java.util.List;
 @Mod.EventBusSubscriber(modid = "zombierool", bus = Mod.EventBusSubscriber.Bus.FORGE)
 public class CustomProjectileHandler {
 
+    @SubscribeEvent(priority=net.minecraftforge.eventbus.api.EventPriority.HIGH)
+    public static void passDefenses(ProjectileImpactEvent event) {
+        if(!(event.getEntity() instanceof AbstractArrow arrow) || !(arrow.getOwner() instanceof net.minecraft.world.entity.player.Player)
+                || arrow.getPersistentData().getBoolean(ZombieroolKeys.EXPLOSIVE)
+                || !(event.getRayTraceResult() instanceof net.minecraft.world.phys.BlockHitResult hit))return;
+        var state=arrow.level().getBlockState(hit.getBlockPos());
+        if(state.getBlock() instanceof me.cryo.zombierool.block.system.DefenseDoorSystem.BaseDefenseDoor
+                || state.getBlock() instanceof me.cryo.zombierool.block.system.ObstacleDoorSystem.ObstacleDoorBlock
+                || me.cryo.zombierool.block.system.DefenseWallSystem.bulletsPass(state)) {
+            if(!arrow.level().isClientSide)me.cryo.zombierool.block.system.GlassDefenseDoorBlock.damage(arrow.level(),hit.getBlockPos());
+            event.setCanceled(true);
+        }
+    }
+
     @SubscribeEvent
     public static void onLevelTick(TickEvent.LevelTickEvent event) {
         if (event.phase == TickEvent.Phase.END && !event.level.isClientSide()) {
@@ -189,7 +203,7 @@ public class CustomProjectileHandler {
 
                 if (tag.getBoolean(ZombieroolKeys.EXPLOSIVE)) {
                     if (!arrow.level().isClientSide) {
-                        if (arrow.tickCount < 4 && !"RAYGUN_IMPACT".equals(tag.getString(ZombieroolKeys.EXP_VFX))) {
+                        if (arrow.tickCount < 1 && !"RAYGUN_IMPACT".equals(tag.getString(ZombieroolKeys.EXP_VFX))) {
                             if (event.getRayTraceResult().getType() == HitResult.Type.ENTITY) {
                                 Entity hitEntity = ((EntityHitResult) event.getRayTraceResult()).getEntity();
                                 hitEntity.hurt(arrow.damageSources().thrown(arrow, arrow.getOwner()), 10.0f);

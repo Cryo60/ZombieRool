@@ -109,7 +109,7 @@ public final class BlockPowerSettings extends SavedData {
         if(!event.getEntity().isCreative()||event.getHand()!=InteractionHand.MAIN_HAND||event.getEntity().isShiftKeyDown())return;
         var block=event.getLevel().getBlockState(event.getPos()).getBlock();
         // Blocks with an existing configuration menu expose a button there.
-        if(!(block instanceof SignalTechnicalBlock || block instanceof PackAPunchSystem.PackAPunchBlock || block instanceof DerWunderfizzBlock))return;
+        if(!(block instanceof SignalTechnicalBlock || block instanceof DerWunderfizzBlock))return;
         event.setCanceled(true);event.setCancellationResult(InteractionResult.SUCCESS);
         if(event.getEntity() instanceof ServerPlayer player)BlockPowerPackets.open(player,event.getPos());
     }

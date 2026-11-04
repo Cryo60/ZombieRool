@@ -150,7 +150,8 @@ public class BallisticManager {
             boolean passThrough = false;
 
             if (hitState.getBlock() instanceof me.cryo.zombierool.block.AbstractTechnicalBlock ||
-                hitState.getBlock() instanceof DefenseDoorSystem.BaseDefenseDoor) {
+                hitState.getBlock() instanceof DefenseDoorSystem.BaseDefenseDoor ||
+                hitState.getBlock() instanceof me.cryo.zombierool.block.system.ObstacleDoorSystem.ObstacleDoorBlock) {
                 passThrough = true;
             } else if (DefenseWallSystem.bulletsPass(hitState)) {
                 passThrough = true;

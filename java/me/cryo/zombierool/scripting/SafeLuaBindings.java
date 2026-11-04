@@ -7,6 +7,9 @@ import org.luaj.vm2.lib.VarArgFunction;
 public final class SafeLuaBindings {
     private SafeLuaBindings() {}
     public static LuaTable wrap(ZombieroolAPI api) {
+        return wrap(api,null);
+    }
+    public static LuaTable wrap(ZombieroolAPI api,LuaSandbox.Budget budget) {
         LuaTable table = new LuaTable();
         table.set("isChannelUnlocked",new VarArgFunction(){@Override public Varargs invoke(Varargs supplied){var a=supplied.arg1()==table?supplied.subargs(2):supplied;return value(api.isChannelUnlocked(a.arg(1).checkint()));}});
         table.set("sendEntityDialogueToPlayer",new VarArgFunction(){@Override public Varargs invoke(Varargs supplied){var a=supplied.arg1()==table?supplied.subargs(2):supplied;api.sendEntityDialogueToPlayer(a.arg(1).checkjstring(),a.arg(2).checkjstring(),a.arg(3).checkjstring());return LuaValue.NONE;}});
@@ -28,6 +31,8 @@ public final class SafeLuaBindings {
             return api.getEnemySpawnerQuestStatus(a.arg(1).checkint(),a.arg(2).checkint(),a.arg(3).checkint(),a.arg(4).checkint(),a.arg(5).checkint(),a.arg(6).checkint());}});
         table.set("getMapActorQuestState",new VarArgFunction(){@Override public Varargs invoke(Varargs supplied){
             Varargs a=supplied.arg1()==table?supplied.subargs(2):supplied;return value(api.getMapActorQuestState(a.arg(1).checkjstring()));}});
+        table.set("showTeleporterElectricity",new VarArgFunction(){@Override public Varargs invoke(Varargs supplied){Varargs a=supplied.arg1()==table?supplied.subargs(2):supplied;api.showTeleporterElectricity(a.arg(1).checkjstring(),a.arg(2).checkint());return LuaValue.NONE;}});
+        table.set("playTeleporterIntro",new VarArgFunction(){@Override public Varargs invoke(Varargs supplied){Varargs a=supplied.arg1()==table?supplied.subargs(2):supplied;api.playTeleporterIntro(a.arg(1).checkjstring(),a.arg(2).checkjstring(),a.arg(3).checkint());return LuaValue.NONE;}});
         table.set("teleportPlayerFacing",new VarArgFunction(){@Override public Varargs invoke(Varargs supplied){
             Varargs a=supplied.arg1()==table?supplied.subargs(2):supplied;
             api.teleportPlayerFacing(a.arg(1).checkjstring(),a.arg(2).checkdouble(),a.arg(3).checkdouble(),a.arg(4).checkdouble(),(float)a.arg(5).checkdouble(),(float)a.arg(6).checkdouble());return LuaValue.NONE;}});
@@ -1955,6 +1960,10 @@ public final class SafeLuaBindings {
                 return value(api.setAmbientDeviceEnabled(args.arg(1).optint(0), args.arg(2).optint(0), args.arg(3).optint(0), args.arg(4).optboolean(false)));
             }
         });
+        if(budget!=null)for(var key:table.keys()){
+            var function=table.get(key);
+            if(function.isfunction())table.set(key,new VarArgFunction(){@Override public Varargs invoke(Varargs args){return budget.nativeCall(()->function.invoke(args));}});
+        }
         return table;
     }
     private static LuaValue value(String v) { return v == null ? LuaValue.NIL : LuaValue.valueOf(v); }

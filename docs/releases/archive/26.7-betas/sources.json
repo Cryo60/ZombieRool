@@ -1,0 +1,63 @@
+{
+  "baseline": "1.6.6-hotfix1",
+  "notes": [
+    {
+      "file": "26.7-beta.6.en.md",
+      "source": "CHANGELOG.md before consolidation",
+      "sha256": "84a08cd9aad185dc734dfdaff82eaae5b3aa750288f70418d37841dfe647da26"
+    },
+    {
+      "file": "26.7-beta.5.en.md",
+      "source": "CHANGELOG.md before consolidation",
+      "sha256": "a6daf13e6b725b209065ab8ac96ebfb21ba8bca4185f0d1971fbab9ece9e6aee",
+      "originalSha256": "83ee9e3f179925beda9c68b3287df2fb0ffb720180ce8b603b640ba9aecc9d7b",
+      "navigationAdjusted": true
+    },
+    {
+      "file": "26.7-beta.4.en.md",
+      "source": "CHANGELOG.md before consolidation",
+      "sha256": "56d145a57d54decdcd4e5b514db0ce3344eb71b018be35390cd41133482d0f7c",
+      "originalSha256": "ab7f28b02a03b68594f06138fd91257e78adfa31da70c1cd9d3eec480f1740c5",
+      "navigationAdjusted": true
+    },
+    {
+      "file": "26.7-beta.3.en.md",
+      "source": "CHANGELOG.md before consolidation",
+      "sha256": "910563c9849fc543c5ce92be929d720f0047f66f34adadf32121fba0e4e5a84f"
+    },
+    {
+      "file": "26.7-beta.2.en.md",
+      "source": "CHANGELOG.md before consolidation",
+      "sha256": "dc7eb707498bd0bcafcd25293cf2b69a38ca179e672eb4dc50b755847b2942d9"
+    },
+    {
+      "file": "26.7-beta.1.en.md",
+      "source": "CHANGELOG.md before consolidation",
+      "sha256": "8ae7610291732a41cc43ad13fd76aee26a5131c11c2244b94b9688ca093b6404",
+      "originalSha256": "fc2c14ae3e1e4dd7098769591cfa75f063e8690e960c02331b10d03d210f1613",
+      "navigationAdjusted": true,
+      "editorialAdjustment": "Removed creator-menu retirement and reward-code statement at the author’s request."
+    },
+    {
+      "file": "26.7-beta.6.fr.md",
+      "source": "CHANGELOG.fr.md before consolidation",
+      "sha256": "9a196c91fc4a0fbb4aa1dbc6bfdb9102977ee8130bc9f533d8cbfb76fe6ecd6f"
+    },
+    {
+      "file": "26.7-beta.4.fr.md",
+      "source": "https://github.com/Cryo60/ZombieRool/releases/download/26.7-beta.4/Patch-Notes-Beta-4-FR.md",
+      "sha256": "8d4ec28619cc800b7312cdf4199e42fe770188b5cdb967ac41c1d0abc7a606f8"
+    },
+    {
+      "file": "26.7-beta.5.fr.md",
+      "source": "https://github.com/Cryo60/ZombieRool/releases/download/26.7-beta.5/Patch-Notes-Beta-5-FR.md",
+      "sha256": "554328cab9875286dd949f53c5099af681ab7bc727af7e4a69ad31990b167748"
+    }
+  ],
+  "frenchNotesUnavailableFor": [
+    1,
+    2,
+    3
+  ],
+  "baselineRelease": "https://github.com/Cryo60/ZombieRool/releases/tag/ZombieRool-1.20.1-1.6.6-hotfix1"
+}

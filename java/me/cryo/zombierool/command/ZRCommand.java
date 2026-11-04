@@ -736,7 +736,7 @@ public class ZRCommand {
                                                     worldConfig.setMusicPreset(preset);
 
                                                     level.getServer().getPlayerList().getPlayers().forEach(p -> {
-                                                        p.sendSystemMessage(Component.literal("ZOMBIEROOL_MUSIC_PRESET:" + preset), true);
+                                                        NetworkHandler.INSTANCE.send(PacketDistributor.PLAYER.with(()->p),new me.cryo.zombierool.network.packet.S2CMusicPresetPacket(preset));
                                                     });
 
                                                     ctx.getSource().sendSuccess(() -> Component.translatable("command.zombierool.success.music_preset", preset), true);

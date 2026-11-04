@@ -343,7 +343,7 @@ public class PackAPunchSystem {
         public int getPrice() { return price; }
 
         public void setPrice(int price) {
-            this.price = price;
+            this.price = Math.max(0,Math.min(10000000,price));
             this.setChanged();
             if (this.level != null) {
                 this.level.sendBlockUpdated(this.worldPosition, this.getBlockState(), this.getBlockState(), 3);

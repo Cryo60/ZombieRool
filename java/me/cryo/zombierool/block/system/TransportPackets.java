@@ -59,6 +59,13 @@ public final class TransportPackets {
         public static Charge decode(FriendlyByteBuf b){return new Charge(b.readVarInt());}
         public static void handle(Charge m,Supplier<NetworkEvent.Context> c){c.get().enqueueWork(()->DistExecutor.unsafeRunWhenOn(Dist.CLIENT,()->()->me.cryo.zombierool.client.screens.TeleporterChargeOverlay.start(m.ticks)));c.get().setPacketHandled(true);}
     }
+    public record Intro(net.minecraft.resources.ResourceLocation sound,int ticks){
+        public static void encode(Intro m,FriendlyByteBuf b){b.writeResourceLocation(m.sound);b.writeVarInt(m.ticks);}
+        public static Intro decode(FriendlyByteBuf b){return new Intro(b.readResourceLocation(),b.readVarInt());}
+        public static void handle(Intro m,Supplier<NetworkEvent.Context> c){c.get().enqueueWork(()->DistExecutor.unsafeRunWhenOn(Dist.CLIENT,()->()->me.cryo.zombierool.client.screens.TeleporterChargeOverlay.playIntro(m.sound,m.ticks)));c.get().setPacketHandled(true);}
+    }
+    /** Visual buildup only: no input, movement or teleport lock. */
+    public static void electricity(ServerPlayer player,int ticks){NetworkHandler.INSTANCE.send(PacketDistributor.PLAYER.with(()->player),new Charge(-Math.max(1,Math.min(200,ticks))-1));}
     public static void charge(ServerPlayer player,int ticks){me.cryo.zombierool.gameplay.TeleporterPlayerLock.update(player,ticks);NetworkHandler.INSTANCE.send(PacketDistributor.PLAYER.with(()->player),new Charge(ticks));}
     public static void register(SimpleChannel ch,int id){
         ch.registerMessage(id++,Open.class,Open::encode,Open::decode,Open::handle,Optional.of(NetworkDirection.PLAY_TO_CLIENT));
@@ -67,6 +74,7 @@ public final class TransportPackets {
         ch.registerMessage(id++,Charge.class,Charge::encode,Charge::decode,Charge::handle,Optional.of(NetworkDirection.PLAY_TO_CLIENT));
         ch.registerMessage(id,Soul.class,Soul::encode,Soul::decode,Soul::handle,Optional.of(NetworkDirection.PLAY_TO_CLIENT));
     }
+    public static void registerIntro(SimpleChannel ch,int id){ch.registerMessage(id,Intro.class,Intro::encode,Intro::decode,Intro::handle,Optional.of(NetworkDirection.PLAY_TO_CLIENT));}
     public static void open(ServerPlayer player,BlockPos pos,String kind,CompoundTag config){
         if(kind.equals("teleporter")){
             var atmosphere=me.cryo.zombierool.gameplay.MapAtmosphere.get(player.serverLevel());var presets=new net.minecraft.nbt.ListTag();for(String id:atmosphere.availablePresets()){var row=new CompoundTag();row.putString("id",id);row.putString("name",atmosphere.displayPresetName(id));presets.add(row);}config.put("_atmospherePresets",presets);

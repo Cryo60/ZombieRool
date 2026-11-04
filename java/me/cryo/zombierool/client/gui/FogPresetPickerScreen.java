@@ -38,7 +38,7 @@ public final class FogPresetPickerScreen extends Screen {
     }
     private final class TableRow extends ObjectSelectionList.Entry<TableRow>{
         final String id;TableRow(String id){this.id=id;}
-        @Override public Component getNarration(){return id.isEmpty()?Component.translatable("config.zombierool.enemies.noLoot"):Component.literal(id);}
+        @Override public Component getNarration(){if(parent instanceof TransportScreen&&(id.isEmpty()||id.equals("@map")))return Component.translatable("gui.zombierool.transport.fog."+(id.isEmpty()?"keep":"map"));return id.isEmpty()?Component.translatable("config.zombierool.enemies.noLoot"):Component.literal(id);}
         @Override public void render(GuiGraphics g,int i,int top,int left,int w,int h,int mx,int my,boolean hovered,float pt){g.fill(left,top,left+w,top+h,hovered?0xFF303E50:0x80202B39);g.drawString(font,font.plainSubstrByWidth(getNarration().getString(),w-12),left+6,top+6,id.equals(selected)?0xF3D18A:0xE5ECF5,false);}
         @Override public boolean mouseClicked(double x,double y,int button){if(button!=0)return false;selected=id;accept.accept(id);minecraft.setScreen(parent);return true;}
     }

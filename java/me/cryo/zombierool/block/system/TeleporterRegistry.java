@@ -70,11 +70,15 @@ public final class TeleporterRegistry extends SavedData {
     public List<BlockPos> named(String id){String name=resolve(id);return pads.entrySet().stream().filter(e->e.getValue().getString("id").equals(name)).map(Map.Entry::getKey).sorted(Comparator.comparingLong(BlockPos::asLong)).toList();}
     public static boolean isSource(CompoundTag c){return c.getString("role").equals("SOURCE");}
     public boolean packUnlocked(){
-        Map<String,Integer> required=new HashMap<>(),linked=new HashMap<>();
-        pads.values().forEach(c->{if(c.getBoolean("enabled")&&isSource(c)){
-            String channel=c.getString("channel");required.merge(channel,c.getInt("papLinks"),Math::max);
-            if(c.getBoolean("linked")&&c.getInt("papLinks")>0)linked.merge(channel,1,Integer::sum);
+        return packProgress(0)>=1;
+    }
+    public double packProgress(int minimum){
+        Map<String,Integer> required=new HashMap<>(),linked=new HashMap<>(),authored=new HashMap<>();
+        pads.values().forEach(c->{if(c.getBoolean("enabled")&&isSource(c)&&c.getInt("papLinks")>0){
+            String channel=c.getString("channel");required.merge(channel,c.getInt("papLinks"),Math::max);authored.merge(channel,1,Integer::sum);
+            if(c.getBoolean("linked"))linked.merge(channel,1,Integer::sum);
         }});
-        return required.entrySet().stream().allMatch(e->linked.getOrDefault(e.getKey(),0)>=e.getValue());
+        int total=0,done=0;for(var e:required.entrySet()){int need=Math.max(e.getValue(),authored.getOrDefault(e.getKey(),0));total+=need;done+=Math.min(need,linked.getOrDefault(e.getKey(),0));}
+        total=Math.max(total,minimum);return total==0?1:Math.min(1,done/(double)total);
     }
 }

@@ -288,7 +288,7 @@ public class ObstacleDoorSystem {
         }
 
         public int getPrix() { return this.prix; }
-        public void setPrix(int prix) { this.prix = prix; }
+        public void setPrix(int prix) { this.prix = Math.max(0,Math.min(10000000,prix)); }
         public String getCanal() { return this.canal; }
         public void setCanal(String canal) { this.canal = canal == null ? "" : canal.trim(); }
         public java.util.Set<Integer> getChannels() {
@@ -382,6 +382,7 @@ public class ObstacleDoorSystem {
                 canal_input.setValue(be.getCanal());
             }
 
+            this.addRenderableWidget(Button.builder(Component.translatable("gui.zombierool.object.button"),b->{String price=prix_input.getValue(),channel=canal_input.getValue();me.cryo.zombierool.client.gui.MapObjectScreen.request(menu.pos,this,()->{prix_input.setValue(price);canal_input.setValue(channel);});}).bounds(startX+80,startY+146,100,20).build());
             this.addRenderableWidget(prix_input);
             this.addRenderableWidget(canal_input);
             this.addRenderableWidget(Button.builder(Component.literal("§aSave"), btn -> {

@@ -154,6 +154,7 @@ dependencies {
     runtimeOnly fg.deobf("blank:tacz:1.20.1-${taczVersion}")
 
     // Same dev world mods as Grimoire. Effortless Building 3.11 JiJ Flywheel/Ponder are extracted into libs/.
+    compileOnly fg.deobf('curse.maven:embeddium-908741:5681725')
     runtimeOnly fg.deobf('curse.maven:embeddium-908741:5681725')
     // Dev run uses official names. A production jar in run/mods still calls SRG fields (f_84822_) and crashes.
     runtimeOnly fg.deobf("maven.modrinth:oculus:1.20.1-1.8.0")

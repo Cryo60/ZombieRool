@@ -8,7 +8,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(Screen.class)
 public abstract class MenuScreenMixin {
     @Inject(method="renderWithTooltip",at=@At("HEAD"))
-    private void zombierool_base(GuiGraphics g,int x,int y,float partial,CallbackInfo ci){Screen screen=(Screen)(Object)this;if(MenuTheme.applies(screen)&&!(screen instanceof me.cryo.zombierool.client.gui.WaWMainMenuScreen)&&!(screen instanceof me.cryo.zombierool.client.gui.WaWPauseScreen))MenuTheme.begin(g,screen);}
+    private void zombierool_base(GuiGraphics g,int x,int y,float partial,CallbackInfo ci){Screen screen=(Screen)(Object)this;if(MenuTheme.applies(screen)&&!(screen instanceof me.cryo.zombierool.client.gui.ZRMainMenuScreen)&&!(screen instanceof me.cryo.zombierool.client.gui.ZRPauseScreen))MenuTheme.begin(g,screen);}
     @Inject(method="renderWithTooltip",at=@At("RETURN"))
     private void zombierool_end(GuiGraphics g,int x,int y,float partial,CallbackInfo ci){MenuTheme.end();}
     @Inject(method={"renderBackground","renderDirtBackground"},at=@At("HEAD"),cancellable=true)

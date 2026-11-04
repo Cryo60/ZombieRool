@@ -133,7 +133,7 @@ public final class MeleeCombat {
             var block=CompatibilityFixes.clip(level,new ClipContext(eye,eye.add(look.scale(move.reach())),ClipContext.Block.COLLIDER,ClipContext.Fluid.NONE,p));
             if(block.getType()==HitResult.Type.BLOCK){
                 var at=block.getBlockPos();
-                if(MeleeMoves.quick(s.stack))me.cryo.zombierool.scripting.LuaScriptManager.callEvent("OnBlockKnifed",p.getUUID().toString(),at.getX(),at.getY(),at.getZ());
+                me.cryo.zombierool.scripting.LuaScriptManager.callEvent("OnBlockKnifed",p.getUUID().toString(),at.getX(),at.getY(),at.getZ());
                 if(level.getBlockState(at).getBlock() instanceof me.cryo.zombierool.block.system.GlassDefenseDoorBlock)me.cryo.zombierool.block.system.GlassDefenseDoorBlock.damage(level,at);
                 level.playSound(null,at,SoundEvents.PLAYER_ATTACK_NODAMAGE,SoundSource.PLAYERS,.45f,.85f);
             }

@@ -70,6 +70,7 @@ public class ZombieSoundHandler {
     );
 
     public static void applyMusicPreset(String newPreset) {
+        if(newPreset==null||newPreset.length()>256||ResourceLocation.tryParse(newPreset)==null)newPreset="default";
         if(currentClientMusicPreset.equals("secret")&&!newPreset.equals("secret")){previousClientMusicPreset=newPreset;return;}
         if(!newPreset.equals("secret")&&(!zonePreset.isEmpty()||pendingZone!=null)){if(!currentClientMusicPreset.equals("secret")){currentClientMusicPreset=newPreset;previousClientMusicPreset=newPreset;return;}}
         if(newPreset.equals(currentClientMusicPreset)&&currentMusic!=null&&musicPlaying)return;
@@ -191,7 +192,8 @@ public class ZombieSoundHandler {
             targetMusic = null;
             targetMusicVolume = 0.0f;
         } else {
-            var resource=new ResourceLocation(targetMusicPreset.contains(":")?targetMusicPreset:"zombierool:"+targetMusicPreset);
+            var resource=ResourceLocation.tryParse(targetMusicPreset.contains(":")?targetMusicPreset:"zombierool:"+targetMusicPreset);
+            if(resource==null)return null;
             targetMusic = ForgeRegistries.SOUND_EVENTS.getValue(resource);
             if (targetMusic == null) targetMusic = SoundEvent.createVariableRangeEvent(resource);
             targetMusicVolume = 0.05f;
@@ -367,13 +369,13 @@ public class ZombieSoundHandler {
 
         if (message.startsWith("ZOMBIEROOL_MUSIC_PRESET:")) {
             event.setCanceled(true);
-            String[] parts = message.split(":");
+            String[] parts = message.split(":",2);
             if (parts.length == 2) {
                 applyMusicPreset(parts[1].trim());
             }
         } else if (message.startsWith("ZOMBIEROOL_GAME_PAUSED:")) {
             event.setCanceled(true);
-            String[] parts = message.split(":");
+            String[] parts = message.split(":",2);
             if (parts.length == 2) {
                 isGamePausedClient = Boolean.parseBoolean(parts[1].trim());
                 tickCounter = CHECK_DELAY_TICKS;

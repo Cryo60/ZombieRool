@@ -98,7 +98,7 @@ public class ZombieroolAPI {
         if(target!=null&&!me.cryo.zombierool.gameplay.MapActorBehavior.pursuable(actor,target))return false;
         actor.getPersistentData().remove("MapRetaliation");
         if(target!=null&&me.cryo.zombierool.gameplay.MapActors.owns(target))actor.getPersistentData().putUUID("MapRetaliation",target.getUUID());
-        actor.setTarget(target);return true;
+        me.cryo.zombierool.gameplay.NativeMapActors.setTarget(actor,target);return true;
     }
     public boolean setMapQuestBlockHidden(String id,int x,int y,int z,boolean hidden){return me.cryo.zombierool.gameplay.QuestBlockSnapshots.get(level).hidden(level,id,new BlockPos(x,y,z),hidden);}
     public boolean setBuildableVisible(String recipe,boolean visible){return me.cryo.zombierool.gameplay.BuildableSystem.get(level).recipeVisible(level,recipe,visible);}
@@ -719,10 +719,13 @@ public class ZombieroolAPI {
         }
     }
 
+    public boolean hasMysteryBoxStart(){return me.cryo.zombierool.gameplay.MysteryBoxManager.get(level).hasInitialLocationSettings();}
+    public String getMapObjectId(int x,int y,int z){return me.cryo.zombierool.gameplay.MapObjectConfig.id(level,new BlockPos(x,y,z));}
+
     public void setMusicPreset(String preset) {
         WaveManager.currentSessionMusic = preset;
         level.getServer().getPlayerList().getPlayers().forEach(p -> {
-            p.sendSystemMessage(Component.literal("ZOMBIEROOL_MUSIC_PRESET:" + preset));
+            NetworkHandler.INSTANCE.send(PacketDistributor.PLAYER.with(()->p),new me.cryo.zombierool.network.packet.S2CMusicPresetPacket(preset));
         });
     }
 
@@ -808,6 +811,9 @@ public class ZombieroolAPI {
         return me.cryo.zombierool.gameplay.MapActors.get(level).questStatus(new BlockPos(x1,y1,z1),new BlockPos(x2,y2,z2));
     }
     public String getMapActorQuestState(String uuid){return me.cryo.zombierool.gameplay.MapActors.get(level).questActorState(uuid);}
+    /** Show the teleporter electricity without a tunnel or movement lock (1–200 ticks). */
+    public void showTeleporterElectricity(String uuid,int ticks){var p=level.getServer().getPlayerList().getPlayer(java.util.UUID.fromString(uuid));if(p!=null)me.cryo.zombierool.block.system.TransportPackets.electricity(p,ticks);}
+    public void playTeleporterIntro(String uuid,String sound,int ticks){var p=level.getServer().getPlayerList().getPlayer(java.util.UUID.fromString(uuid));if(p!=null)NetworkHandler.INSTANCE.send(PacketDistributor.PLAYER.with(()->p),new me.cryo.zombierool.block.system.TransportPackets.Intro(new ResourceLocation(sound),Math.max(1,Math.min(200,ticks))));}
     public void teleportPlayerFacing(String uuid,double x,double y,double z,float yaw,float pitch){
         ServerPlayer player=getPlayer(uuid);if(player!=null&&Double.isFinite(x)&&Double.isFinite(y)&&Double.isFinite(z)&&Float.isFinite(yaw)&&Float.isFinite(pitch))
             player.teleportTo(player.serverLevel(),x,y,z,yaw,Math.max(-90,Math.min(90,pitch)));
@@ -915,8 +921,16 @@ public class ZombieroolAPI {
                 if(old.position().distanceToSqr(new net.minecraft.world.phys.Vec3(x,y,z))<.04)return old.getUUID().toString();
             WorldConfig.get(level).getAllowedMobs().add(id.toString());
             var entity=net.minecraft.world.entity.EntityType.loadEntityRecursive(tag,level,e->e);
+            // A template is an explicit new spawn in the current match, unlike a
+            // saved entity loaded from an older match. Bind it before the join guard.
+            if(entity!=null&&me.cryo.zombierool.gameplay.MapActors.owns(entity)
+                    &&entity.getPersistentData().getBoolean("matchActor")&&WaveManager.isGameRunning())
+                entity.getPersistentData().putString("MapMatchId",me.cryo.zombierool.gameplay.MapActors.get(level).matchIdentity());
             return entity!=null&&level.addFreshEntity(entity)?entity.getUUID().toString():"";
-        }catch(com.mojang.brigadier.exceptions.CommandSyntaxException ex){return "";}
+        }catch(com.mojang.brigadier.exceptions.CommandSyntaxException ex){
+            LuaScriptManager.log("restoreEntityTemplate: "+ex.getMessage());
+            return "";
+        }
     }
 
     public String spawnLookTarget(double x,double y,double z,String name) {

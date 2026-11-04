@@ -233,11 +233,11 @@ public abstract class AbstractZombieRoolEntity extends Monster {
     }
     @Override
     public boolean canBeCollidedWith() {
-        return isAlive() && !isCorpseTarget();
+        return false; // Movement must not use an immovable enemy as a solid wall; isPickable still handles attacks.
     }
     @Override
     public boolean canCollideWith(Entity other) {
-        // Keep crowds free to move, but never let a zombie walk through its victim.
+        // Crowds must not turn into immovable walls around a player.
         return canBeCollidedWith() && other instanceof Player player && player.isAlive() && !player.isSpectator();
     }
     @Override
@@ -389,10 +389,10 @@ public abstract class AbstractZombieRoolEntity extends Monster {
             if (player != null && WorldConfig.get(serverLevel).isBonusDropsEnabled()) {
                 int zombiesKilledSinceLastBonus = WaveManager.getZombiesKilledSinceLastBonus(serverLevel);
                 boolean shouldSpawnBonus = false;
-                if (zombiesKilledSinceLastBonus >= 150) {
+                if (zombiesKilledSinceLastBonus >= 75) {
                     shouldSpawnBonus = true;
                     WaveManager.resetZombiesKilledSinceLastBonus(serverLevel);
-                } else if (this.random.nextFloat() < 0.005f) {
+                } else if (this.random.nextFloat() < 0.015f) {
                     shouldSpawnBonus = true;
                 }
                 if (shouldSpawnBonus && !getPersistentData().getBoolean("zr_forced_bonus_drop")) {

@@ -11,6 +11,8 @@ public final class MatchPlayerReset {
     private MatchPlayerReset() {}
 
     public static void applyStartLoadout(ServerPlayer player, WorldConfig config, int characterId) {
+        player.setGameMode(GameType.ADVENTURE);
+        DebugPlayerControls.reset(player);
         player.setAbsorptionAmount(0);
         QueuedBonusDrops.clear(player);
         IngotSaleDrops.clearTeamRewards(player);

@@ -167,6 +167,7 @@ public class WaveManager {
         // Defeat returns the world to Peaceful; every entry point must restore hostile spawning.
         if(level.getDifficulty()==Difficulty.PEACEFUL)level.getServer().setDifficulty(Difficulty.NORMAL,true);
         long transitionStart=System.nanoTime();
+        for(var player:level.getServer().getPlayerList().getPlayers()) DebugPlayerControls.reset(player);
         isPausedByPlayer = false;
         SpecialEnemySpawns.reset(level);
         MiniBossTransitions.reset(level);BrutusMachineLocks.reset(level);
@@ -176,6 +177,7 @@ public class WaveManager {
         me.cryo.zombierool.block.system.MachineDeliverySystem.reset(level);
         me.cryo.zombierool.block.system.TeleporterSystem.reset(level);
         for(var world:level.getServer().getAllLevels())MapAtmosphere.clearPlayerOverrides(world);
+        for(var player:level.getServer().getPlayerList().getPlayers())TeleporterFog.reset(player);
         TraversalMotion.reset(level);
         SpawnChannelActions.reset();
         me.cryo.zombierool.block.system.SoulChestSystem.reset(level);
@@ -893,6 +895,7 @@ public class WaveManager {
     }
     private static void endMatch(ServerLevel level, Component message, boolean recap) {
         long transitionStart=System.nanoTime();
+        for(var player:level.getServer().getPlayerList().getPlayers()) DebugPlayerControls.reset(player);
         suspendedRound=null;introExitTicks=-1;forcedSpecialNumberReserved=false;
         for(var player:level.getServer().getPlayerList().getPlayers()) LunarEquipment.revoke(player);
         isPausedByPlayer = false;
@@ -936,6 +939,7 @@ public class WaveManager {
         me.cryo.zombierool.block.system.MachineDeliverySystem.reset(level);
         me.cryo.zombierool.block.system.TeleporterSystem.reset(level);
         for(var world:level.getServer().getAllLevels())MapAtmosphere.clearPlayerOverrides(world);
+        for(var player:level.getServer().getPlayerList().getPlayers())TeleporterFog.reset(player);
         TraversalMotion.reset(level);
         SpawnChannelActions.reset();
         me.cryo.zombierool.block.system.SoulChestSystem.reset(level);
@@ -1039,10 +1043,6 @@ public class WaveManager {
     }
     @SubscribeEvent
     public static void onServerStarted(ServerStartedEvent event) { if (event.getServer().isSingleplayer()) setGamePaused(false); }
-    @SubscribeEvent
-    public static void onPlayerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) { if (event.getEntity() instanceof ServerPlayer && event.getEntity().getServer().isSingleplayer()) setGamePaused(false); }
-    @SubscribeEvent
-    public static void onPlayerLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) { if (event.getEntity() instanceof ServerPlayer && event.getEntity().getServer().isSingleplayer()) setGamePaused(true); }
     @Mod.EventBusSubscriber(modid = "zombierool", value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.FORGE)
     public static class ClientForgeEvents {
         @SubscribeEvent

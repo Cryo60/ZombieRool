@@ -1,0 +1,22 @@
+{
+  "version": "26.7.1",
+  "minecraft": "1.20.1",
+  "forgeBaseline": "47.1.3",
+  "java": 17,
+  "artifact": "zombierool-26.7.1.jar",
+  "sha256": "10ca2cc6eaa04129127385b272c135515b0e7c454446f54560cf7d17d12060b1",
+  "checks": {
+    "gradleBuild": "PASS",
+    "playerJarIntegrity": "PASS: six locales, 3643 keys per locale, 10179 ZIP entries",
+    "isolatedForgeServer": "PASS: ornament collisions, rotation, grounded feet, staged Der Riese gate, unloaded sources, power/occupant protection, JSON roundtrip, debug reset, real EliteX PAP shot, secret-room callbacks and player locks",
+    "isolatedForgeClient": "PASS: synced shutters/collisions, intro packet and real-time duration, appearance settings, debug reset and defense facing",
+    "mapIntroAudio": "PASS: warmup duration 2.75 seconds, fade-in/out",
+    "launcherTests": "PASS: freshly compiled Java 17 sources; JUnit 10 tests, no failures",
+    "websiteReviews": "PASS: node syntax checks and review identity/isolation test"
+  },
+  "publication": {
+    "modRelease": "26.7.1",
+    "launcherRelease": "v1.7.1",
+    "platformDescriptions": "Prepared in this directory; CurseForge and Modrinth require a separate platform update."
+  }
+}

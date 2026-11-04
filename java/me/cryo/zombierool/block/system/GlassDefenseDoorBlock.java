@@ -27,7 +27,8 @@ public class GlassDefenseDoorBlock extends DefenseDoorSystem.DefenseDoorBlock {
         super.createBlockStateDefinition(builder); builder.add(BREACHED);
     }
     @Override public boolean canRepair(BlockState state) { return state.getValue(BREACHED) && super.canRepair(state); }
-    @Override public RenderShape getRenderShape(BlockState state) { return RenderShape.MODEL; }
+    @Override public RenderShape getRenderShape(BlockState state) {
+ return RenderShape.MODEL; }
     @Override public BlockState getStateForPlacement(net.minecraft.world.item.context.BlockPlaceContext context) {
         BlockState state=super.getStateForPlacement(context);
         if(state==null)return null;

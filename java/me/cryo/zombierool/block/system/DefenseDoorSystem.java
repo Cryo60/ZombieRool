@@ -302,6 +302,7 @@ public class DefenseDoorSystem {
 
         @Override
         public RenderShape getRenderShape(BlockState state) {
+
             if (state.getValue(HAS_MIMIC) && state.getValue(HALF) == DoubleBlockHalf.LOWER) {
                 return RenderShape.ENTITYBLOCK_ANIMATED;
             }
@@ -652,6 +653,7 @@ public class DefenseDoorSystem {
         @Override
         public void render(DefenseDoorBlockEntity entity, float partialTick, PoseStack poseStack, MultiBufferSource buffer, int combinedLight, int combinedOverlay) {
             BlockState doorState = entity.getBlockState();
+            if(me.cryo.zombierool.client.DefenseProximityTransparency.hidden(entity.getBlockPos()))buffer=me.cryo.zombierool.client.DefenseProximityTransparency.translucent(buffer);
 
             if (!(doorState.getBlock() instanceof BaseDefenseDoor)) return;
 

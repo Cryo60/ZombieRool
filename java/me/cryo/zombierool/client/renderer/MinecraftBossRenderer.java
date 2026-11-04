@@ -136,7 +136,7 @@ public final class MinecraftBossRenderer extends MobRenderer<SpecialEnemyEntity,
             String animation=e.bossAnimation();boolean locomotion=animation.equals("idle");
             String clip=locomotion?(amount>.03f||Math.pow(e.getX()-e.xo,2)+Math.pow(e.getZ()-e.zo,2)>.00001?"run":"idle"):animation;
             float time=locomotion?age:e.bossAnimationAge(age-Mth.floor(age));
-            if(e.deathTime==0)T6BossAnimations.apply(panzer,clip,time,locomotion||clip.equals("flame"),e.bossAnimationDuration(),new ModelPart[]{torso,head,left,right,lf,rf,ll,rl,ls,rs});
+            if(e.deathTime==0)BossJointAnimations.apply(panzer,clip,time,locomotion||clip.equals("flame"),e.bossAnimationDuration(),new ModelPart[]{torso,head,left,right,lf,rf,ll,rl,ls,rs});
             torso.yRot=Mth.clamp(Mth.wrapDegrees(torso.yRot*Mth.RAD_TO_DEG)*Mth.DEG_TO_RAD,-.2f,.2f);
             if(locomotion){head.yRot+=yaw*Mth.DEG_TO_RAD;head.xRot+=pitch*Mth.DEG_TO_RAD;}
             if(!e.hasBossHelmet()){if(panzer){head.getChild("helmet_window_top").visible=false;head.getChild("helmet_window_bottom").visible=false;head.getChild("glass_left").visible=false;head.getChild("glass_right").visible=false;}else{head.getChild("helmet_crown").visible=false;head.getChild("helmet_top").visible=false;head.getChild("helmet_brim").visible=false;}}

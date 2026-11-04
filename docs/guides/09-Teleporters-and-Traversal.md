@@ -90,3 +90,26 @@ On an ordinary Source, enable channel `2`, disable `0`, Duration `30`, Redistrib
 Jump Link and Zipline use Entry/Exit endpoints; enable Bidirectional if needed. Traversal Node adds an apex. Crawler Wall Link belongs at a roof edge with a valid wall below. One-way Gate restricts reverse movement. Leave supported, navigable terrain around all endpoints. Zipline player access is configured separately from enemy access.
 
 [Lua guide](12-Lua-and-Addons.md) · [Outnumbered](10-Outnumbered.md) · [All guides](INDEX.md)
+
+## Additional teleporter settings
+
+- **Link timeout** accepts `-1` to keep a pending link available indefinitely. The two liaison sounds play when linking begins and when a receiver confirms it.
+- **Arrival fog preset** changes fog for each traveller independently of the atmosphere preset. Keep current fog leaves it unchanged; Restore map fog uses the map configuration. Custom fog values are copied into the teleporter settings.
+- **Show return countdown** controls the return action-bar message and defaults to off.
+- **Ornament** enables the cuboid chamber, central coil tower and diagonal insulators above the 3×3 platform. Kino enables it by default; invisible platforms hide it. In **Advanced**, **Ornament rotation** turns the model independently of arrival yaw, and **Ornament size** accepts 0.5–3 (default 1.5).
+
+`OnTeleporterUsed(sourceId, destinationId, playerUUID)` also runs after arrivals in secret rooms and after the return transfer. Secret-room and return callbacks are emitted for each transferred traveller.
+
+For screen electricity without teleporting or locking players, call `ZombieroolAPI:showTeleporterElectricity(playerUUID, ticks)` (1–200 ticks). The standalone electricity fades in over 8 ticks and out over 12 ticks. Existing teleport tunnel effects take priority.
+
+For synchronized intro audio and electricity, use `ZombieroolAPI:playTeleporterIntro(playerUUID, "zombierool:custom/kino/warmup", 55)`. Both start in the same client handler; cosmetic effects use elapsed real time so slow ticks do not prolong them beyond the sound. Prepare the audio for the chosen duration (55 = 2.75 seconds).
+
+## Physical ornament and shutter
+
+The ornament has solid side/rear walls and upper housing, with a hollow walkable chamber. Its collisions follow its size and rotation, and its feet rest at ground level even beyond the edge of the round platform. Invisible ornaments have no physical frame. Removing the platform removes its virtual collisions without leaving barrier blocks in the map.
+
+Enable the ornament in **Advanced** on either a Source or a Receiver. A receiver can act as the mainframe housing. The shutter closes when the platform's configured power requirement is not met; a platform configured to work without power keeps that behavior.
+
+In **Der Riese** mode, **Links to unlock Pack-a-Punch** defaults to 3. Each distinct completed link lowers the shutter by one stage. All enabled sources contributing to the Pack-a-Punch gate must be linked, including sources in unloaded chunks. If more than three sources are authored, all of them are required. Pack-a-Punch remains locked until the full requirement is satisfied. Set the link requirement to 0 to disable that gate.
+
+The shutter moves smoothly between stages and follows restored link/power state. It stays open for living occupants of the chamber so a power failure cannot seal them inside; it closes again once the chamber and doorway are clear. Approaching an already locked door from outside does not open it.

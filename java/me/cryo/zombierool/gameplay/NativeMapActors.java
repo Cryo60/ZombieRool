@@ -15,6 +15,17 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 public final class NativeMapActors {
     public static boolean owns(Entity entity){return entity!=null&&entity.getPersistentData().contains("MapNativeProfile",10);}
     public static CompoundTag profile(Entity entity){return entity.getPersistentData().getCompound("MapNativeProfile");}
+    /** Brain-driven mobs do not read Mob's ordinary target field. */
+    public static void setTarget(Mob mob,LivingEntity target){
+        if(mob instanceof net.minecraft.world.entity.monster.warden.Warden warden){
+            if(target!=null&&warden.getTarget()==target)return;
+            if(target==null){
+                if(warden.getTarget()!=null)warden.clearAnger(warden.getTarget());
+                warden.getBrain().eraseMemory(net.minecraft.world.entity.ai.memory.MemoryModuleType.ATTACK_TARGET);
+                warden.getBrain().eraseMemory(net.minecraft.world.entity.ai.memory.MemoryModuleType.ROAR_TARGET);
+            }else warden.setAttackTarget(target);
+        }else mob.setTarget(target);
+    }
     public static EntityType<?> type(String base){return switch(base){case "abomination","george_romero","astronaut"->ZombieroolModEntities.CUSTOM_MINI_BOSS.get();case "geist"->ZombieroolModEntities.GEIST.get();case "crawler"->ZombieroolModEntities.CRAWLER.get();case "hellhound"->ZombieroolModEntities.HELLHOUND.get();case "white_knight"->ZombieroolModEntities.WHITE_KNIGHT.get();case "panzer"->ZombieroolModEntities.PANZER.get();case "brutus"->ZombieroolModEntities.BRUTUS.get();case "pentagon_thief"->ZombieroolModEntities.PENTAGON_THIEF.get();case "napalm_minion"->ZombieroolModEntities.NAPALM_MINION.get();case "skeleton_minion"->ZombieroolModEntities.SKELETON_MINION.get();default->ZombieroolModEntities.ZOMBIE.get();};}
     public static String spawn(ServerLevel level,CompoundTag profile,Vec3 at,String marker){
         if(ActorPopulation.alive(level)>=ActorPopulation.MAX_ALIVE)return "";
@@ -44,13 +55,13 @@ public final class NativeMapActors {
         if(!(event.getEntity() instanceof Mob mob)||!(mob.level() instanceof ServerLevel level)||!owns(mob)||!mob.isAlive()||mob.isNoAi()&&!(mob instanceof AbstractZombieRoolEntity emerging&&emerging.getEmergenceTicks()>0))return;
         var state=mob.getPersistentData();var p=profile(mob);
         if(state.getBoolean("matchActor")&&!WaveManager.isGameRunning()){mob.discard();return;}
-        if(WaveManager.isPausedByPlayer()){mob.getNavigation().stop();mob.setTarget(null);return;}
+        if(WaveManager.isPausedByPlayer()){mob.getNavigation().stop();setTarget(mob,null);return;}
         if(mob.tickCount%2!=0)return;
         if(mob.tickCount%10==0)callback(mob,"tick");
         if(p.getString("behavior").equals("script"))return;
         Vec3 home=new Vec3(state.getDouble("MapHomeX"),state.getDouble("MapHomeY"),state.getDouble("MapHomeZ"));double radius=p.getDouble("aggroRadius"),leash=MapActorBehavior.boundary(p);
-        if(leash>0&&mob.position().distanceToSqr(home)>leash*leash){mob.setTarget(null);state.remove("MapRetaliation");mob.getNavigation().moveTo(home.x,home.y,home.z,1);return;}
-        String behavior=p.getString("behavior");var previous=mob.getTarget();mob.setTarget(MapActorBehavior.target(mob,p,home));if(previous!=mob.getTarget())mob.getNavigation().stop();if(mob.isNoAi())return;
+        if(leash>0&&mob.position().distanceToSqr(home)>leash*leash){setTarget(mob,null);state.remove("MapRetaliation");mob.getNavigation().moveTo(home.x,home.y,home.z,1);return;}
+        String behavior=p.getString("behavior");var previous=mob.getTarget();setTarget(mob,MapActorBehavior.target(mob,p,home));if(previous!=mob.getTarget())mob.getNavigation().stop();if(mob.isNoAi())return;
         if(mob.getTarget()!=null&&state.getLong("MapCastUntil")<=level.getGameTime()){if(MapActorBehavior.inMeleeRange(mob,mob.getTarget(),p.getDouble("meleeReach"))){if(state.getLong("MapNextMelee")<=level.getGameTime()){state.putLong("MapNextMelee",level.getGameTime()+p.getInt("meleeCooldown"));mob.swing(net.minecraft.world.InteractionHand.MAIN_HAND);mob.doHurtTarget(mob.getTarget());}}else if(mob.tickCount%10==0||mob.getNavigation().isDone())mob.getNavigation().moveTo(mob.getTarget(),1);}
         if(Math.floorMod(mob.tickCount/2+mob.getId(),10)==0&&state.getLong("MapCastUntil")<=level.getGameTime())MapActorBehavior.requestPatrol(mob,p);
     }

@@ -492,6 +492,13 @@ public final class BuildableSystem extends SavedData {
             var pending=new HashSet<>(assembling.keySet());pending.addAll(installing.keySet());
             if(level.getGameTime()%5==0)for(UUID id:pending){var player=level.getServer().getPlayerList().getPlayer(id);if(player!=null)BuildablePackets.sync(player,state(player));}return;
         }
+        if(level.getGameTime()%20==0)for(var entry:available.entrySet()) {
+            var pos=entry.getKey();if(scriptHidden.contains(pos)||!level.isPositionEntityTicking(pos))continue;
+            UUID display=partDisplays.get(pos);
+            if(display==null||level.getEntity(display)==null){
+                removeDisplay(level,display);showSource(level,entry.getValue());
+            }
+        }
         for(UUID id:new ArrayList<>(deliveries.keySet())){var p=level.getServer().getPlayerList().getPlayer(id);if(p==null||p.serverLevel()!=level||!validPlayer(p)){releaseDelivery(id);sync(level);}}
         for (UUID id : new ArrayList<>(carried.keySet())) {
             ServerPlayer p = level.getServer().getPlayerList().getPlayer(id);

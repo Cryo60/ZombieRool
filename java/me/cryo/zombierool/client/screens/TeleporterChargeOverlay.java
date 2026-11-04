@@ -17,6 +17,8 @@ import net.minecraftforge.fml.common.Mod;
 public final class TeleporterChargeOverlay {
     private static long started, flashUntil, clock;
     private static int duration;
+    private static boolean cosmetic;
+    private static long cosmeticStarted,cosmeticPausedAt,cosmeticPausedNanos;
     private static long arrived=-1;
     public static final int TUNNEL_TICKS=me.cryo.zombierool.gameplay.TeleporterPlayerLock.TUNNEL_TICKS,DAZE_TICKS=me.cryo.zombierool.gameplay.TeleporterPlayerLock.DAZE_TICKS;
     private static net.minecraft.client.player.LocalPlayer owner;
@@ -24,6 +26,8 @@ public final class TeleporterChargeOverlay {
     private TeleporterChargeOverlay() {}
     public static void start(int ticks) {
         var mc=Minecraft.getInstance();if(mc.player==null||mc.level==null)return;
+        if(ticks<=-2){if(me.cryo.zombierool.gameplay.TeleporterPlayerLock.active(mc.player))return;cosmetic=true;cosmeticStarted=System.nanoTime();cosmeticPausedAt=0;cosmeticPausedNanos=0;owner=mc.player;world=mc.level;started=clock;duration=Math.max(1,Math.min(200,-ticks-1));flashUntil=0;arrived=-1;return;}
+        cosmetic=false;
         if(owner==mc.player&&world==mc.level&&arrived>=0&&clock<flashUntil&&ticks>=0)return;
         owner=mc.player;world=mc.level;
         me.cryo.zombierool.gameplay.TeleporterPlayerLock.update(owner,ticks);
@@ -36,28 +40,41 @@ public final class TeleporterChargeOverlay {
     }
     public static void reset(){if(owner!=null)me.cryo.zombierool.gameplay.TeleporterPlayerLock.release(owner);duration=0;flashUntil=0;arrived=-1;owner=null;world=null;Minecraft.getInstance().getSoundManager().stop(new ResourceLocation("zombierool","teleport_start"),SoundSource.PLAYERS);}
     public static boolean active(){return duration>0||world!=null&&flashUntil>clock;}
+    public static void playIntro(ResourceLocation sound,int ticks){
+        var mc=Minecraft.getInstance();if(mc.player==null||mc.level==null||me.cryo.zombierool.gameplay.TeleporterPlayerLock.active(mc.player))return;
+        me.cryo.zombierool.client.network.ClientPacketEffects.playGlobalSound(sound,1,1);
+        start(-Math.max(1,Math.min(200,ticks))-1);
+    }
+    private static double cosmeticNow(){return started+((cosmeticPausedAt==0?System.nanoTime():cosmeticPausedAt)-cosmeticStarted-cosmeticPausedNanos)/50_000_000.0;}
     @SubscribeEvent public static void logout(ClientPlayerNetworkEvent.LoggingOut event){reset();}
     @SubscribeEvent public static void tick(net.minecraftforge.event.TickEvent.ClientTickEvent event){
         if(event.phase!=net.minecraftforge.event.TickEvent.Phase.END)return;
         var mc=Minecraft.getInstance();
         if(mc.level!=null&&!mc.isPaused())clock++;
+        if(cosmetic){
+            long now=System.nanoTime();
+            if(mc.isPaused()){if(cosmeticPausedAt==0)cosmeticPausedAt=now;}
+            else if(cosmeticPausedAt!=0){cosmeticPausedNanos+=now-cosmeticPausedAt;cosmeticPausedAt=0;}
+            if(duration>0&&cosmeticNow()>=started+duration)duration=0;
+        }
         if(owner!=null&&(owner!=mc.player||world!=mc.level||!owner.isAlive()))reset();
     }
     @SubscribeEvent public static void render(RenderGuiEvent.Post event) {
         var mc=Minecraft.getInstance();if(mc.player==null||mc.level==null)return;
         if(duration==0&&flashUntil==0)return;
         if(owner!=mc.player||world!=mc.level||!mc.player.isAlive()){reset();return;}
-        double now=clock+(mc.isPaused()?0:event.getPartialTick());
-        if(duration>0&&now>started+duration+20)duration=0;
+        double now=cosmetic?cosmeticNow():clock+(mc.isPaused()?0:event.getPartialTick());
+        if(duration>0&&now>=started+duration+(cosmetic?0:20))duration=0;
         float flash=(float)Math.max(0,Math.min(1,(flashUntil-now)/DAZE_TICKS));
         if(duration==0&&flash==0)return;
         GuiGraphics g=event.getGuiGraphics();int w=event.getWindow().getGuiScaledWidth(),h=event.getWindow().getGuiScaledHeight();
         if(arrived>=0&&now<arrived+TUNNEL_TICKS){tunnel(g,w,h,now-arrived);return;}
         float progress=duration>0?(float)Math.max(0,Math.min(1,(now-started)/duration)):0;
+        float envelope=cosmetic?smooth((now-started)/8)*smooth((started+duration-now)/12):1;
         RenderSystem.enableBlend();RenderSystem.defaultBlendFunc();
-        int alpha=(int)(18+progress*42+flash*160);
+        int alpha=(int)((18+progress*42+flash*160)*envelope);
         g.fill(0,0,w,h,(alpha<<24)|0x86DDEA);
-        int edge=((int)(60+progress*100)<<24)|0x4CAABF;
+        int edge=((int)((60+progress*100)*envelope)<<24)|0x4CAABF;
         g.fillGradient(0,0,w,h/3,edge,0);g.fillGradient(0,h*2/3,w,h,0,edge);
         if(duration>0){
             Random random=new Random((long)(mc.player.tickCount/2)*912367L);
@@ -68,12 +85,12 @@ public final class TeleporterChargeOverlay {
                 for(int segment=1;segment<=7;segment++){
                     int nx=x+(targetX-x)/(8-segment)+random.nextInt(25)-12;
                     int ny=y+(targetY-y)/(8-segment)+random.nextInt(25)-12;
-                    line(g,x,y,nx,ny,0x283137DF,10);line(g,x,y,nx,ny,0x70477CEF,4);line(g,x,y,nx,ny,0xFFF4FCFF,1);
+                    line(g,x,y,nx,ny,fade(0x283137DF,envelope),10);line(g,x,y,nx,ny,fade(0x70477CEF,envelope),4);line(g,x,y,nx,ny,fade(0xFFF4FCFF,envelope),1);
                     if(segment==3||segment==5){
                         int bx=nx+random.nextInt(81)-40,by=ny+random.nextInt(61)-30;
                         int mx=(nx+bx)/2+random.nextInt(13)-6,my=(ny+by)/2+random.nextInt(13)-6;
-                        line(g,nx,ny,mx,my,0x60477CEF,3);line(g,nx,ny,mx,my,0xCEEAF4FF,1);
-                        line(g,mx,my,bx,by,0x40477CEF,2);line(g,mx,my,bx,by,0xA0EAF4FF,1);
+                        line(g,nx,ny,mx,my,fade(0x60477CEF,envelope),3);line(g,nx,ny,mx,my,fade(0xCEEAF4FF,envelope),1);
+                        line(g,mx,my,bx,by,fade(0x40477CEF,envelope),2);line(g,mx,my,bx,by,fade(0xA0EAF4FF,envelope),1);
                     }
                     x=nx;y=ny;
                 }
@@ -115,4 +132,6 @@ public final class TeleporterChargeOverlay {
         vertices.vertex(pose,x-ox,y-oy,0).color(r,green,b,a).endVertex();
         vertices.vertex(pose,x+ox,y+oy,0).color(r,green,b,a).endVertex();
     }
+    private static float smooth(double value){float t=(float)Math.max(0,Math.min(1,value));return t*t*(3-2*t);}
+    private static int fade(int color,float opacity){return (color&0xFFFFFF)|(Math.round((color>>>24)*opacity)<<24);}
 }

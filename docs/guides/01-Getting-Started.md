@@ -59,6 +59,8 @@ The map catalogue opens on **Official**. Open a card to inspect its requirements
 
 ## New authoring systems
 
+Since **26.7.1**, **Ambience → Adjustable Light** provides invisible, collision-free lighting. Place it in Creative, right-click, choose **0–15**, and select **Done**. See [Adjustable Light](04-Skies-Sounds-and-Presets.md#adjustable-light).
+
 Use [Map Entity Workshop](16-Map-Entity-Workshop.md) for custom enemies and placed encounters, [Music Volumes](17-Music-Volumes-and-Hidden-Encounters.md) for local playlists and scripted appearances, and [Map weapon packs](18-Map-Weapon-Packs-and-Armor.md) for themed arsenals and armor stations. Authoring files now use the [canonical world layout](19-Map-Files-and-Migration.md).
 
 Vanilla containers, doors, trapdoors, fence gates, item frames and hoppers are usable during matches. Dropped guns still keep player ownership rules. Nuke clears tracked wave enemies while preserving map encounter residents and bosses.

@@ -2,6 +2,20 @@
 
 Open **Map Config → Atmosphere**. Use Presets, Image and Audio/Ambiences. **Done** saves; Cancel discards setting changes.
 
+## Adjustable Light
+
+Available from **26.7.1**. This block emits real Minecraft block light and is independent of atmosphere/image brightness.
+
+1. In Creative, open the ZombieRool catalogue and select **Ambience → Adjustable Light** (`zombierool:adjustable_light`). You can also use `/give @s zombierool:adjustable_light`.
+2. Place the block where the room needs light. Its default brightness is **15**.
+3. Right-click the block in Creative and move the slider from **0 to 15**. **0** means off; **15** is maximum brightness.
+4. Select **Done** to apply and save. **Cancel** or Escape keeps the previous brightness.
+5. Switch to Survival to check the result: the block disappears and has no collision, while its light remains active.
+
+The brightness is stored in the block state, persists when the world is reopened, and synchronizes with other players. Survival players cannot change it. No ticking block entity, redstone signal or command block is needed. Shader packs may present Minecraft lighting differently.
+
+Use the Creative survival-view preview to hide technical blocks while building. Turn that preview off to find and configure them again. Place multiple lights as needed; this block follows Minecraft's normal light propagation.
+
 ## Choose or create a preset
 
 Select and apply a preset. Included: Nuketown Zombies, Moon, Nacht der Untoten, Die Rise, Origins, Revelations, The Giant, Shangri-La, Blizzard and Zenith.
@@ -46,3 +60,5 @@ Use a Music Volume for per-player room-entry music. Entering toggles its playlis
 ## Sound during play and pause
 
 The `zombie_ambient` music can continue while the pause menu is open. The Whisper's looping sound follows its player in the world, and Wunderfizz audio comes from the machine's location. Distance and direction affect these world sounds. Power-up loops are quieter so announcements remain easier to hear.
+
+Choose **None** in the sky selector to keep the atmosphere without a custom skybox. This leaves fog, grading and sound sources available.

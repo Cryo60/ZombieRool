@@ -3823,3 +3823,9 @@ OnZombieKill(player.getUUID().toString(), mobType, wasHeadshotHit)
 callEvent — DamageManager.java
 
 [All guides](INDEX.md)
+
+## Teleporter screen effects and arrival callbacks
+
+`showTeleporterElectricity(playerUUID, ticks)` shows only the electrical screen effect (1–200 ticks). It fades in/out and leaves movement and actions available. `playTeleporterIntro(playerUUID, soundId, ticks)` starts map audio and electricity together on the client, using real elapsed time; provide an Ogg matching that duration. For example, 55 ticks means 2.75 seconds. Put the audio under `zombierool/assets/audio/custom/<map>/intro.ogg` and use `zombierool:custom/<map>/intro` as its ID.
+
+`OnTeleporterUsed(sourceId, destinationId, playerUUID)` runs after the initial transfer and also after secret-room arrivals and returns. Secret-room and return callbacks are per traveller; the initial callback retains the activating player's UUID. Wrap existing handlers when adding a map intro so other map logic continues to run. See the [teleporter guide](09-Teleporters-and-Traversal.md).

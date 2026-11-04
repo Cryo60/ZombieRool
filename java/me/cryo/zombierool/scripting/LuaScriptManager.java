@@ -26,6 +26,7 @@ public class LuaScriptManager {
     private static ServerLevel currentLevel;
     private static final ThreadLocal<java.util.UUID> eventPlayer=new ThreadLocal<>();
     private static final ThreadLocal<java.util.UUID> eventActor=new ThreadLocal<>();
+    private static final ThreadLocal<Boolean> downRecovery=ThreadLocal.withInitial(()->false);
 
     private static final Map<String, String> dataStore = new ConcurrentHashMap<>();
 
@@ -35,6 +36,7 @@ public class LuaScriptManager {
         LuaValue callback;
         java.util.UUID player;
         java.util.UUID actor;
+        boolean allowDown;
 
         LuaTimer(String id, int remainingTicks, LuaValue callback) {
             this.id = id;
@@ -42,6 +44,7 @@ public class LuaScriptManager {
             this.callback = callback;
             this.actor = eventActor.get();
             this.player = this.actor==null?eventPlayer.get():null;
+            this.allowDown = callbacks.get().contains("OnPlayerDown")||downRecovery.get();
         }
     }
 
@@ -55,7 +58,7 @@ public class LuaScriptManager {
         try {
             globals = LuaSandbox.create();budget=(LuaSandbox.Budget)globals.debuglib;budget.reset();
             globals.set("print",new org.luaj.vm2.lib.VarArgFunction(){public org.luaj.vm2.Varargs invoke(org.luaj.vm2.Varargs args){StringBuilder line=new StringBuilder();for(int i=1;i<=args.narg();i++){if(i>1)line.append("  ");line.append(args.arg(i).tojstring());}log(line.toString());return LuaValue.NONE;}});
-            globals.set("ZombieroolAPI", SafeLuaBindings.wrap(new ZombieroolAPI(level)));
+            globals.set("ZombieroolAPI", SafeLuaBindings.wrap(new ZombieroolAPI(level),budget));
 
             File scriptDir = me.cryo.zombierool.util.WorldZombieroolPaths.getScriptsDir(level);
             if (!scriptDir.exists()&&me.cryo.zombierool.util.WorldZombieroolPaths.scripts(level).length==0) {
@@ -183,6 +186,7 @@ public class LuaScriptManager {
                 for (File script : scriptFiles) {
                     try {
                         budget.reset();me.cryo.zombierool.gameplay.CompatibilityFixes.loadScript(globals,script.getAbsolutePath()).call();
+                        LegacyMapScriptSupport.install(globals,level);
                         log("Loaded: "+script.getName());System.out.println("[ZombieRool Lua] Successfully loaded script: " + script.getName());
                     } catch (Throwable t) {
                         log(script.getName()+": "+t.getMessage());System.err.println("[ZombieRool Lua] Error loading " + script.getName() + ": " + t.getMessage());
@@ -268,6 +272,15 @@ public class LuaScriptManager {
         return dataStore.getOrDefault(key, "");
     }
 
+    private static boolean timerPlayerAllowed(LuaTimer timer,net.minecraft.server.level.ServerPlayer player){
+        return me.cryo.zombierool.gameplay.MapActorBehavior.eligible(player)
+            ||timer.allowDown&&player!=null&&player.isAlive()&&!player.isCreative()&&!player.isSpectator();
+    }
+    private static boolean timerHasParticipant(LuaTimer timer){
+        return currentLevel==null||currentLevel.players().stream().anyMatch(me.cryo.zombierool.gameplay.MapActorBehavior::eligible)
+            ||timer.player!=null&&timer.allowDown&&timerPlayerAllowed(timer,currentLevel.getServer().getPlayerList().getPlayer(timer.player));
+    }
+
     @SubscribeEvent
     public static void onServerTick(TickEvent.ServerTickEvent event) {
         if (event.phase != TickEvent.Phase.END) return;
@@ -278,8 +291,8 @@ public class LuaScriptManager {
             while (iterator.hasNext()) {
                 LuaTimer timer = iterator.next().getValue();
                 if(timer.actor!=null){var actor=currentLevel==null?null:currentLevel.getEntity(timer.actor);if(!(actor instanceof net.minecraft.world.entity.Mob mob)||!mob.isAlive()){iterator.remove();continue;}if(!actorTimerAllowed(timer))continue;}
-                if(timer.player!=null){var player=currentLevel==null?null:currentLevel.getServer().getPlayerList().getPlayer(timer.player);if(player==null||!me.cryo.zombierool.gameplay.WaveManager.isGameRunning()){iterator.remove();continue;}if(!me.cryo.zombierool.gameplay.MapActorBehavior.eligible(player)||me.cryo.zombierool.gameplay.WaveManager.isPausedByPlayer())continue;}
-                if(timer.actor==null&&currentLevel!=null&&(me.cryo.zombierool.gameplay.WaveManager.isPausedByPlayer()||currentLevel.players().stream().noneMatch(me.cryo.zombierool.gameplay.MapActorBehavior::eligible)))continue;
+                if(timer.player!=null){var player=currentLevel==null?null:currentLevel.getServer().getPlayerList().getPlayer(timer.player);if(player==null||!me.cryo.zombierool.gameplay.WaveManager.isGameRunning()){iterator.remove();continue;}if(!timerPlayerAllowed(timer,player)||me.cryo.zombierool.gameplay.WaveManager.isPausedByPlayer())continue;}
+                if(timer.actor==null&&currentLevel!=null&&(me.cryo.zombierool.gameplay.WaveManager.isPausedByPlayer()||!timerHasParticipant(timer)))continue;
                 timer.remainingTicks--;
                 if (timer.remainingTicks <= 0) {
                     iterator.remove();
@@ -290,11 +303,12 @@ public class LuaScriptManager {
             for (LuaTimer timer : toExecute) {
                 // An earlier due callback can end the match or change a player's mode.
                 // Validate again at invocation time, not just while building the due queue.
-                if(timer.player!=null){var owner=currentLevel==null?null:currentLevel.getServer().getPlayerList().getPlayer(timer.player);if(owner==null||!me.cryo.zombierool.gameplay.WaveManager.isGameRunning())continue;if(!me.cryo.zombierool.gameplay.MapActorBehavior.eligible(owner)){timer.remainingTicks=1;activeTimers.putIfAbsent(timer.id,timer);continue;}}
+                if(timer.player!=null){var owner=currentLevel==null?null:currentLevel.getServer().getPlayerList().getPlayer(timer.player);if(owner==null||!me.cryo.zombierool.gameplay.WaveManager.isGameRunning())continue;if(!timerPlayerAllowed(timer,owner)){timer.remainingTicks=1;activeTimers.putIfAbsent(timer.id,timer);continue;}}
                 if(timer.actor!=null&&!actorTimerAllowed(timer)){var owner=currentLevel==null?null:currentLevel.getEntity(timer.actor);if(owner instanceof net.minecraft.world.entity.Mob mob&&mob.isAlive()){timer.remainingTicks=1;activeTimers.putIfAbsent(timer.id,timer);}continue;}
-                if(timer.actor==null&&currentLevel!=null&&(me.cryo.zombierool.gameplay.WaveManager.isPausedByPlayer()||currentLevel.players().stream().noneMatch(me.cryo.zombierool.gameplay.MapActorBehavior::eligible))){timer.remainingTicks=1;activeTimers.putIfAbsent(timer.id,timer);continue;}
+                if(timer.actor==null&&currentLevel!=null&&(me.cryo.zombierool.gameplay.WaveManager.isPausedByPlayer()||!timerHasParticipant(timer))){timer.remainingTicks=1;activeTimers.putIfAbsent(timer.id,timer);continue;}
                 var previousPlayer=eventPlayer.get();if(timer.player!=null)eventPlayer.set(timer.player);
                 var previousActor=eventActor.get();if(timer.actor!=null)eventActor.set(timer.actor);
+                boolean previousRecovery=downRecovery.get();downRecovery.set(timer.allowDown);
                 try {
                     if (timer.callback.isfunction()) {
                         budget.reset();timer.callback.call();
@@ -302,7 +316,7 @@ public class LuaScriptManager {
                 } catch (Throwable t) {
                     log("Timer "+timer.id+": "+t.getMessage());
                     System.err.println("[ZombieRool Lua] Error executing timer " + timer.id + ": " + t.getMessage());
-                } finally {if(previousPlayer==null)eventPlayer.remove();else eventPlayer.set(previousPlayer);if(previousActor==null)eventActor.remove();else eventActor.set(previousActor);}
+                } finally {downRecovery.set(previousRecovery);if(previousPlayer==null)eventPlayer.remove();else eventPlayer.set(previousPlayer);if(previousActor==null)eventActor.remove();else eventActor.set(previousActor);}
             }
         }
     }

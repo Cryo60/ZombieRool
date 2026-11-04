@@ -92,9 +92,9 @@ public class WorldConfigMenuScreen extends Screen {
 
         this.addRenderableWidget(Button.builder(Component.translatable("config.zombierool.apply"), btn -> {
             saved = true;
-            CompoundTag toSend = workingData.copy();
+            CompoundTag toSend = me.cryo.zombierool.network.ConfigUpdates.changes(initData.configData,workingData);
             toSend.putString("action", "save_all");
-            NetworkHandler.INSTANCE.sendToServer(new C2SUpdateConfigPacket(toSend));
+            me.cryo.zombierool.network.ConfigUpdates.send(toSend);
             this.onClose();
         }).bounds(this.width / 2 - 154, this.height - 28, 100, 20).build());
 
@@ -621,7 +621,7 @@ public class WorldConfigMenuScreen extends Screen {
         CompoundTag data = new CompoundTag();
         data.putString("action", "wave_cmd");
         data.putString("cmd", cmd);
-        NetworkHandler.INSTANCE.sendToServer(new C2SUpdateConfigPacket(data));
+        me.cryo.zombierool.network.ConfigUpdates.send(data);
     }
 
     @Override

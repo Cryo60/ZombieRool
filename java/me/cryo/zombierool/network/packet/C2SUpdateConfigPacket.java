@@ -39,8 +39,11 @@ public class C2SUpdateConfigPacket {
             String action = msg.data.getString("action");
 
             if (action.equals("save_all")) {
+                String previousMusic=config.getMusicPreset();
                 config.setDataVersion(1);
                 config.loadEditable(msg.data);
+                if(!previousMusic.equals(config.getMusicPreset()))for(var listener:level.players())
+                    NetworkHandler.INSTANCE.send(PacketDistributor.PLAYER.with(()->listener),new S2CMusicPresetPacket(config.getMusicPreset()));
                 for(var target:level.players())me.cryo.zombierool.gameplay.DebugPlayerControls.sync(target);
                 me.cryo.zombierool.config.SpecialEnemyConfig.syncSpawners(level);
 
@@ -142,6 +145,7 @@ public class C2SUpdateConfigPacket {
                     player.server.getCommands().performPrefixedCommand(player.createCommandSourceStack(), "zombierool " + cmd);
                 }
             }
+            if(action.equals("save_all")||action.startsWith("reset_"))config.saveToJson(level);
         });
         ctx.get().setPacketHandled(true);
     }

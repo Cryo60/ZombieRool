@@ -370,7 +370,7 @@ public class ServerInteractionHandler {
                 player.sendSystemMessage(Component.translatable("message.zombierool.mystery_box.all_weapons_owned").withStyle(ChatFormatting.RED));
                 return;
             }
-            int cost = 950;
+            int cost = mysteryBox.getConfiguredPrice();
             boolean hasIngot = hasIngot(player);
             if (!hasIngot && PointManager.getScore(player) < cost) {
                 player.sendSystemMessage(Component.translatable("message.zombierool.ammo_crate.not_enough_points", cost).withStyle(ChatFormatting.RED));

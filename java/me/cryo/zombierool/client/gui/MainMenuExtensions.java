@@ -22,17 +22,17 @@ public class MainMenuExtensions {
     private static boolean vanillaMenu;
     private static boolean vanillaPause;
     public static void openVanillaPause(){vanillaPause=true;Minecraft.getInstance().setScreen(new PauseScreen(true));}
-    public static void openZombieRoolPause(){vanillaPause=false;Minecraft.getInstance().setScreen(new WaWPauseScreen());}
+    public static void openZombieRoolPause(){vanillaPause=false;Minecraft.getInstance().setScreen(new ZRPauseScreen());}
     public static boolean vanillaMenu(){return vanillaMenu;}
     public static void openVanilla(){vanillaMenu=true;Minecraft.getInstance().setScreen(new TitleScreen());}
-    public static void openZombieRool(){vanillaMenu=false;Minecraft.getInstance().setScreen(new WaWMainMenuScreen());}
+    public static void openZombieRool(){vanillaMenu=false;Minecraft.getInstance().setScreen(new ZRMainMenuScreen());}
     @SubscribeEvent(priority=net.minecraftforge.eventbus.api.EventPriority.LOWEST)
     public static void onOpening(ScreenEvent.Opening event) {
 
         if (event.getNewScreen() instanceof TitleScreen && !vanillaMenu) {
-            event.setNewScreen(new WaWMainMenuScreen());
+            event.setNewScreen(new ZRMainMenuScreen());
         } else if (event.getNewScreen() instanceof PauseScreen && !vanillaPause) {
-            event.setNewScreen(new WaWPauseScreen());
+            event.setNewScreen(new ZRPauseScreen());
         }
     }
 

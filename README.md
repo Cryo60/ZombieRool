@@ -12,7 +12,7 @@
 
 Play a map, or build one. Map makers get a creative tab, an in-game config menu, JSON weapons, Lua, and assets that sync to anyone who joins the world. No command blocks required.
 
-**ZombieRool 26.7 Beta 6**
+**ZombieRool 26.7.1**
 
 </div>
 
@@ -36,15 +36,15 @@ Play a map, or build one. Map makers get a creative tab, an in-game config menu,
 
 ---
 
-Download **26.7 Beta 6** from [GitHub Releases](https://github.com/Cryo60/ZombieRool/releases/tag/26.7-beta.6). This beta is available for testing; report problems on Discord.
+The current source version is **26.7.1**. Get published builds from [GitHub Releases](https://github.com/Cryo60/ZombieRool/releases). Report problems on Discord.
 
 ## What's new
 
-### Beta 6 highlights
+### Performance, multiplayer and match flow
 
 Lower-allocation enemy animations, shared custom model/profile caches, fixes for oversized multiplayer entity data and persistent corpse poses. Clearer pause/resume notifications, a compact vanilla pause-menu button, immediate downed-state reset at match end, and more reliable map script startup. These targeted optimizations do not guarantee that all client freezes are resolved.
 
-[Full Beta 6 patch notes](CHANGELOG.md) · [Notes en français](CHANGELOG.fr.md)
+[Full patch notes](CHANGELOG.md) · [Notes en français](CHANGELOG.fr.md)
 
 ### Map-owned enemies and encounters
 
@@ -98,7 +98,7 @@ Scourge hordes mix Ghouls, Zombies and Skeletons with multiple skins. Nova Crawl
 
 Import skies and ambient sounds, adjust colors, fog and screen effects, and save custom presets. Positional sounds support range, fades, random intervals and thunder flashes.
 
-Included presets: **Nuketown Zombies, Moon, Nacht der Untoten, Die Rise, Origins, Revelations, The Giant, Shangri-La, Blizzard and Zenith**. Depending on the preset, sky scenes include the nuclear cloud, a cubic Earth, aerial combat, an eclipse, floating rocks and meteors. Teleporters can change travelers' atmosphere during play.
+Included presets: **Nuketown Zombies, Moon, Nacht der Untoten, Die Rise, Origins, Revelations, The Giant, Shangri-La, Blizzard and Zenith**. Depending on the preset, sky scenes include the nuclear cloud, a cubic Earth, aerial combat, an eclipse, floating rocks and meteors. Teleporters can change each traveller’s fog independently of atmosphere, or keep the map’s sky. An atmosphere can also use no custom skybox.
 
 Astronaut, diving and hazmat appearances share environmental protection mechanics. Configure vacuum, gravity, underwater routes and local atmosphere zones separately from the visual sky.
 
@@ -110,9 +110,10 @@ Static vehicles have physical collision. Flying ambient aircraft and sky objects
 
 ## Tools for map makers
 
-Open **Map Config** in Creative with the configuration key. Configure waves, loadouts, bosses and loot, power, environments, atmosphere and scripts. Creative categories group spawners, navigation, logic, machines, buildables, components, equipment and decorations.
+Open **Map Config** in Creative with the configuration key. All editable settings export to `zombierool/config/settings.json`; [world-file guidance](docs/guides/19-Map-Files-and-Migration.md) explains editing and migration. Configure waves, loadouts, bosses and loot, power, environments, atmosphere and scripts. Creative categories group spawners, navigation, logic, machines, buildables, components, equipment and decorations.
 
-Teleporters support direct travel, linking, temporary rooms, conditions, spawner-channel changes and arrival presets. Navigation links provide jumps, wall traversal and ziplines. Outnumbered adds a continuous survival phase before or between normal rounds.
+
+Teleporters support direct travel, infinite or timed linking, temporary rooms, conditions, spawner-channel changes and arrival presets. Their optional ornament has adjustable size/rotation, solid walls and a power-controlled shutter; Der Riese links lower it progressively. [Teleporter setup](docs/guides/09-Teleporters-and-Traversal.md). Navigation links provide jumps, wall traversal and ziplines. Outnumbered adds a continuous survival phase before or between normal rounds.
 
 Create linked traps, stationary turrets, Soul Chests and Cerberus objectives. Add workbench presets through datapacks. Connect systems through guided rules, the Lua code editor, live console and integrated API help.
 
@@ -134,6 +135,12 @@ Create linked traps, stationary turrets, Soul Chests and Cerberus objectives. Ad
 ZombieRool has its own guns. TacZ is not required. If TacZ is installed, its guns can be balanced, Pack-a-Punched, and rolled from the Mystery Box.
 
 Lua scripting and Discord Rich Presence are included in the mod; neither needs an additional mod.
+
+### Network features
+
+On entering a world, the client automatically checks the latest public GitHub release in the background. It displays a notice only when a newer stable version is available and never installs the update automatically.
+
+The first-launch network preference controls other optional online features such as the map/pack downloader and redeem-code requests. That preference does not currently disable the automatic release check. Downloads require a user action. See each map's dependencies before installing it.
 
 The easiest way to launch a community map is the [ZombieRool launcher](https://github.com/Cryo60/ZR-Launcher). **Play** builds a separate Forge instance for that map, so its mods do not replace your normal `mods` folder. **Install** only copies the world into the folder shown at the bottom of the launcher. In the launcher, **TaCZ and gun packs** is off unless you turn it on. Downloads are HTTPS only, and only from Modrinth, CurseForge, this GitHub account, or the official Minecraft and Forge servers.
 

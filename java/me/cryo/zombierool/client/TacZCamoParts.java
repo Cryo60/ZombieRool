@@ -26,7 +26,7 @@ public final class TacZCamoParts {
             ||n.equals("display")||n.equals("ammocount")||n.equals("muzzleflash")
             ||n.matches("(?:left|right)handpos")
             ||n.contains("finger")||n.equals("palm")||n.equals("thumb"))return Finish.PROTECTED;
-        // BO6/Warzone akimbo weapons and spare magazines live under 'lefthand'
+        // Compatible akimbo weapons and spare magazines live under 'lefthand'
         // and 'righthand'. Only the actual hand renderer (*hand_pos) is protected.
         // Controls on otherwise paintable assemblies take precedence (mag_release, body_rail...).
         if(METAL_ALIASES.contains(n)||n.contains("trigger")&&!n.contains("guard")

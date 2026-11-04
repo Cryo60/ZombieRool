@@ -270,6 +270,9 @@ public class MysteryBoxSystem {
         private static final int SHARED_DURATION = 900;
         private boolean usedIngot = false;
         private int purchaseCost = 950;
+        private int configuredPrice = 950;
+        public int getConfiguredPrice(){return configuredPrice;}
+        public void setConfiguredPrice(int value){configuredPrice=Math.max(0,value);setChanged();}
 
         public MysteryBoxBlockEntity(BlockPos pos, BlockState state) {
             super(MYSTERY_BOX_BE.get(), pos, state);
@@ -442,6 +445,7 @@ public class MysteryBoxSystem {
         @Override
         public void load(CompoundTag pTag) {
             super.load(pTag);
+            this.configuredPrice = pTag.contains("ConfiguredPrice") ? Math.max(0,pTag.getInt("ConfiguredPrice")) : 950;
             this.boxState = pTag.getInt("BoxState");
             this.timer = pTag.getInt("Timer");
             this.isTeddy = pTag.getBoolean("IsTeddy");
@@ -463,6 +467,7 @@ public class MysteryBoxSystem {
         @Override
         protected void saveAdditional(CompoundTag pTag) {
             super.saveAdditional(pTag);
+            pTag.putInt("ConfiguredPrice", configuredPrice);
             pTag.putInt("BoxState", this.boxState);
             pTag.putInt("Timer", this.timer);
             pTag.putBoolean("IsTeddy", this.isTeddy);

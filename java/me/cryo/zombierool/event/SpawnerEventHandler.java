@@ -26,16 +26,11 @@ public class SpawnerEventHandler {
     @SubscribeEvent
     public static void onPlayerLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
         if (!event.getEntity().level().isClientSide() && event.getEntity().level() instanceof ServerLevel serverLevel) {
-            ResourceLocation dimensionId = serverLevel.dimension().location();
-            if (serverLevel.getServer().getPlayerList().getPlayers().size() == 1 && WaveManager.isGameRunning()) {
-                serverLevel.getServer().getPlayerList().getPlayers().forEach(p -> {
-                    p.sendSystemMessage(Component.translatable("message.zombierool.game_over.last_left"));
-                });
-                WaveManager.endGame(serverLevel, Component.translatable("message.zombierool.game_over.last_left"));
-            }
-            if (lastLoadedDimension != null && !lastLoadedDimension.equals(dimensionId)) {
-                SpawnerRegistry.clearRegistry(serverLevel); 
-                lastLoadedDimension = null; 
+            boolean othersRemain=serverLevel.getServer().getPlayerList().getPlayers().stream()
+                    .anyMatch(player->!player.getUUID().equals(event.getEntity().getUUID()));
+            // Forge versions may fire logout before or after removing the departing player.
+            if (!othersRemain && WaveManager.isServerGameRunning()) {
+                WaveManager.endGame(serverLevel.getServer().overworld(),Component.translatable("message.zombierool.game_over.last_left"));
             }
         }
     }

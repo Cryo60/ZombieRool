@@ -28,6 +28,7 @@ public final class TeleporterTravel {
     private static final class Journey {
         final BlockPos source;
         final String channel,returnId;
+        String currentPad;
         final List<UUID> players;
         final Set<BlockPos> usedPads=new HashSet<>();
         final CompoundTag settings;
@@ -38,6 +39,7 @@ public final class TeleporterTravel {
         Journey(TeleporterSystem.Pad pad,List<ServerPlayer> players,String returnId,boolean defcon,BlockPos destination){
             source=pad.getBlockPos();channel=pad.channel();this.returnId=returnId;this.players=new ArrayList<>(players.stream().map(ServerPlayer::getUUID).toList());settings=pad.config.copy();this.defcon=defcon;
             due=pad.getLevel().getGameTime()+Math.max(1,settings.getInt("stay"))*20L;
+            var arrival=TeleporterSystem.pad(pad.getLevel(),destination);currentPad=arrival==null?"":arrival.config.getString("id");
             usedPads.add(source);usedPads.add(destination);
         }
     }
@@ -61,7 +63,7 @@ public final class TeleporterTravel {
         if(!(pad.getLevel() instanceof ServerLevel destination))return false;
         Vec3 target=landing(pad);var box=player.getBoundingBox().move(target.subtract(player.position()));
         return destination.getWorldBorder().isWithinBounds(box)&&box.minY>=destination.getMinBuildHeight()&&box.maxY<destination.getMaxBuildHeight()
-                &&!destination.getBlockCollisions(player,box).iterator().hasNext();
+                &&!destination.getBlockCollisions(player,box).iterator().hasNext()&&!TeleporterOrnament.collisions(destination,null,box,List.of()).iterator().hasNext();
     }
     private static Vec3 landing(TeleporterSystem.Pad pad){return Vec3.atBottomCenterOf(pad.getBlockPos()).add(0,.126,0);}
     public static String creativePreview(ServerPlayer player,TeleporterSystem.Pad source){
@@ -69,7 +71,7 @@ public final class TeleporterTravel {
         var level=player.serverLevel();var targets=TeleporterRegistry.get(level).named(source.config.getString("destination"));if(targets.size()!=1)return "message.zombierool.teleporter.no_destination";
         level.getChunkAt(targets.get(0));var target=TeleporterSystem.pad(level,targets.get(0));if(target==null||target==source)return "message.zombierool.teleporter.no_destination";
         if(!safe(player,target))return "message.zombierool.teleporter.unsafe";
-        var pos=landing(target);player.stopRiding();player.teleportTo(level,pos.x,pos.y,pos.z,(float)target.config.getDouble("yaw"),player.getXRot());player.setDeltaMovement(Vec3.ZERO);player.fallDistance=0;applyArrivalAtmosphere(player,source.config,target.config);return "";
+        var pos=landing(target);player.stopRiding();player.teleportTo(level,pos.x,pos.y,pos.z,(float)target.config.getDouble("yaw"),player.getXRot());player.setDeltaMovement(Vec3.ZERO);player.fallDistance=0;applyArrivalAtmosphere(player,source.config,target.config);me.cryo.zombierool.gameplay.TeleporterFog.apply(player,target.config);me.cryo.zombierool.gameplay.TeleporterFog.apply(player,source.config);return "";
     }
     private static String arrivalPreset(CompoundTag config){return config.getString("role").equals("SOURCE")&&!config.getString("destination").isBlank()?"":config.getString("arrivalAtmospherePreset");}
     public static void applyArrivalAtmosphere(ServerPlayer player,CompoundTag departure,CompoundTag arrival){String id=departure.getString("arrivalAtmospherePreset");if(id.isBlank())id=arrivalPreset(arrival);me.cryo.zombierool.gameplay.MapAtmosphere.applyPlayerPreset(player,id);}
@@ -78,6 +80,7 @@ public final class TeleporterTravel {
         ServerLevel level=(ServerLevel)pad.getLevel();Vec3 p=landing(pad);
         player.clearFire();player.stopRiding();player.teleportTo(level,p.x,p.y,p.z,(float)pad.config.getDouble("yaw"),player.getXRot());player.setDeltaMovement(Vec3.ZERO);player.fallDistance=0;
         me.cryo.zombierool.gameplay.MapAtmosphere.applyPlayerPreset(player,preset.isBlank()?arrivalPreset(pad.config):preset);
+        if(!pad.role().equals("SOURCE")||pad.config.getString("destination").isBlank())me.cryo.zombierool.gameplay.TeleporterFog.apply(player,pad.config);
         player.getPersistentData().putLong(LOCK,level.getGameTime()+me.cryo.zombierool.gameplay.TeleporterPlayerLock.TUNNEL_TICKS+me.cryo.zombierool.gameplay.TeleporterPlayerLock.DAZE_TICKS+20);
         player.playNotifySound(me.cryo.zombierool.init.ZombieroolModSounds.TELEPORT_IN.get(),SoundSource.PLAYERS,1,1);
         TransportPackets.charge(player,0);
@@ -158,13 +161,14 @@ public final class TeleporterTravel {
         }
         if(departure.timed){
             JOURNEYS.computeIfAbsent(level,k->new ArrayList<>()).add(new Journey(source,travelers,returnId,departure.defcon,target.getBlockPos()));
-            for(ServerPlayer player:travelers){CompoundTag restore=new CompoundTag();restore.putString("dimension",level.dimension().location().toString());restore.putString("receiver",returnId);restore.putLong("source",departure.source.asLong());restore.put("atmosphere",me.cryo.zombierool.gameplay.MapAtmosphere.playerOverride(player));player.getPersistentData().put(RETURN,restore);}
+            for(ServerPlayer player:travelers){CompoundTag restore=new CompoundTag();restore.putString("dimension",level.dimension().location().toString());restore.putString("receiver",returnId);restore.putLong("source",departure.source.asLong());restore.put("atmosphere",me.cryo.zombierool.gameplay.MapAtmosphere.playerOverride(player));restore.put("fog",me.cryo.zombierool.gameplay.TeleporterFog.snapshot(player));player.getPersistentData().put(RETURN,restore);}
         }
         me.cryo.zombierool.gameplay.SpawnChannelActions.apply(level,departure.settings);
         // A source at the other end describes the return departure, not this arrival.
         if(!target.role().equals("SOURCE")||target.config.getString("destination").isBlank())
             me.cryo.zombierool.gameplay.SpawnChannelActions.apply((ServerLevel)target.getLevel(),target.config);
         travelers.forEach(p->move(p,target,departure.settings.getString("arrivalAtmospherePreset")));
+        travelers.forEach(p->me.cryo.zombierool.gameplay.TeleporterFog.apply(p,departure.settings));
         travelers.forEach(p->me.cryo.zombierool.career.CareerManager.progressGameplay(p,me.cryo.zombierool.career.CareerManager.ChallengeType.TELEPORTER_USES,1));
         // A reciprocal source describes the return trip, including its opposite phase action.
         boolean finish=departure.settings.getBoolean("startRoundsOnArrival"),enter=departure.settings.getBoolean("enterOutnumberedOnArrival");
@@ -205,7 +209,8 @@ public final class TeleporterTravel {
             if(!safe(player,receiver)){complete=false;continue;}
             trip.usedPads.add(receiver.getBlockPos());
             if(!actionsApplied){me.cryo.zombierool.gameplay.SpawnChannelActions.apply((ServerLevel)receiver.getLevel(),receiver.config);actionsApplied=true;}
-            var oldAtmosphere=player.getPersistentData().getCompound(RETURN).getCompound("atmosphere").copy();move(player,receiver);if(arrivalPreset(receiver.config).isBlank())me.cryo.zombierool.gameplay.MapAtmosphere.restorePlayer(player,oldAtmosphere);player.getPersistentData().remove(RETURN);
+            var oldFog=player.getPersistentData().getCompound(RETURN).getCompound("fog").copy();var oldAtmosphere=player.getPersistentData().getCompound(RETURN).getCompound("atmosphere").copy();move(player,receiver);if(receiver.config.getString("arrivalFogPreset").isBlank())me.cryo.zombierool.gameplay.TeleporterFog.restore(player,oldFog);if(arrivalPreset(receiver.config).isBlank())me.cryo.zombierool.gameplay.MapAtmosphere.restorePlayer(player,oldAtmosphere);player.getPersistentData().remove(RETURN);
+            LuaScriptManager.callEvent("OnTeleporterUsed",trip.currentPad,receiver.config.getString("id"),player.getUUID().toString());
         }
         return complete;
     }
@@ -249,7 +254,7 @@ public final class TeleporterTravel {
         }
         for(ServerLevel level:event.getServer().getAllLevels())for(Journey trip:List.copyOf(JOURNEYS.getOrDefault(level,List.of()))) {
             if(level.getGameTime()<trip.due){
-                if(level.getGameTime()%20==0)for(UUID id:trip.players){var p=level.getServer().getPlayerList().getPlayer(id);if(p!=null)p.displayClientMessage(Component.translatable("message.zombierool.teleporter.return_countdown",(trip.due-level.getGameTime()+19)/20),true);}
+                if(trip.settings.getBoolean("showReturnCountdown")&&level.getGameTime()%20==0)for(UUID id:trip.players){var p=level.getServer().getPlayerList().getPlayer(id);if(p!=null)p.displayClientMessage(Component.translatable("message.zombierool.teleporter.return_countdown",(trip.due-level.getGameTime()+19)/20),true);}
                 continue;
             }
             if(!trip.charging){
@@ -259,7 +264,7 @@ public final class TeleporterTravel {
             }
             if(trip.nextRoom!=null){
                 var room=TeleporterSystem.find(level,trip.nextRoom);var travelers=players(level,trip.players).stream().filter(p->p.getPersistentData().contains(RETURN)).toList();
-                if(room!=null&&travelers.stream().allMatch(p->safe(p,room))){if(!travelers.isEmpty()){trip.usedPads.add(room.getBlockPos());me.cryo.zombierool.gameplay.SpawnChannelActions.apply((ServerLevel)room.getLevel(),room.config);}travelers.forEach(p->move(p,room));trip.secret=true;trip.charging=false;trip.nextRoom=null;trip.due=level.getGameTime()+trip.settings.getInt("secretStay")*20L;continue;}
+                if(room!=null&&travelers.stream().allMatch(p->safe(p,room))){if(!travelers.isEmpty()){trip.usedPads.add(room.getBlockPos());me.cryo.zombierool.gameplay.SpawnChannelActions.apply((ServerLevel)room.getLevel(),room.config);}travelers.forEach(p->{move(p,room);LuaScriptManager.callEvent("OnTeleporterUsed",trip.currentPad,room.config.getString("id"),p.getUUID().toString());});trip.currentPad=room.config.getString("id");trip.secret=true;trip.charging=false;trip.nextRoom=null;trip.due=level.getGameTime()+trip.settings.getInt("secretStay")*20L;continue;}
                 trip.nextRoom=null;
             }
             if(!returnPlayers(level,trip)){trip.secret=true;trip.due=level.getGameTime()+20;continue;}
@@ -276,6 +281,6 @@ public final class TeleporterTravel {
         var receiver=TeleporterSystem.find(level,n.getString("receiver"));
         if(receiver==null){BlockPos source=BlockPos.of(n.getLong("source"));level.getChunkAt(source);receiver=TeleporterSystem.pad(level,source);}
         if(receiver!=null&&safe(player,receiver)){me.cryo.zombierool.gameplay.SpawnChannelActions.apply((ServerLevel)receiver.getLevel(),receiver.config);
-            var oldAtmosphere=player.getPersistentData().getCompound(RETURN).getCompound("atmosphere").copy();move(player,receiver);if(arrivalPreset(receiver.config).isBlank())me.cryo.zombierool.gameplay.MapAtmosphere.restorePlayer(player,oldAtmosphere);player.getPersistentData().remove(RETURN);}
+            var oldFog=player.getPersistentData().getCompound(RETURN).getCompound("fog").copy();var oldAtmosphere=player.getPersistentData().getCompound(RETURN).getCompound("atmosphere").copy();move(player,receiver);if(receiver.config.getString("arrivalFogPreset").isBlank())me.cryo.zombierool.gameplay.TeleporterFog.restore(player,oldFog);if(arrivalPreset(receiver.config).isBlank())me.cryo.zombierool.gameplay.MapAtmosphere.restorePlayer(player,oldAtmosphere);player.getPersistentData().remove(RETURN);}
     }
 }

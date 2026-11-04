@@ -450,8 +450,17 @@ public class WorldConfig extends SavedData {
             File configJson = WorldZombieroolPaths.getConfigJson(level);
 
             if (configJson.exists()) {
-                try (FileReader reader = new FileReader(configJson)) {
-                    JsonObject json = com.google.gson.JsonParser.parseReader(reader).getAsJsonObject();
+                    JsonObject json = com.google.gson.JsonParser.parseString(java.nio.file.Files.readString(configJson.toPath(),java.nio.charset.StandardCharsets.UTF_8)).getAsJsonObject();
+                    if(json.has("settings")){
+                        var converted=com.mojang.serialization.JsonOps.INSTANCE.convertTo(net.minecraft.nbt.NbtOps.INSTANCE,json.getAsJsonObject("settings"));
+                        if(!(converted instanceof CompoundTag settings))throw new IllegalArgumentException("Map settings must be a JSON object");
+                        loadEditable(settings);
+                        if(json.has("atmosphere")){
+                            var atmosphere=com.mojang.serialization.JsonOps.INSTANCE.convertTo(net.minecraft.nbt.NbtOps.INSTANCE,json.getAsJsonObject("atmosphere"));
+                            if(atmosphere instanceof CompoundTag definition)me.cryo.zombierool.gameplay.MapAtmosphere.get(level).saveEditor(level,definition);
+                        }
+                        setDirty();return;
+                    }
                     boolean modified = false;
                     if(json.has("specialEnemiesNbt")){try{setSpecialEnemies(net.minecraft.nbt.TagParser.parseTag(json.get("specialEnemiesNbt").getAsString()));modified=true;}catch(com.mojang.brigadier.exceptions.CommandSyntaxException ignored){}}
                     if(json.has("addonConfigNbt")){try{addonConfig=MapConfigExtensions.sanitize(net.minecraft.nbt.TagParser.parseTag(json.get("addonConfigNbt").getAsString()));modified=true;}catch(com.mojang.brigadier.exceptions.CommandSyntaxException ignored){}}
@@ -535,7 +544,7 @@ public class WorldConfig extends SavedData {
                     if (modified) {
                         this.setDirty();
                     }
-                }
+                saveToJson(level);
             } else {
                 saveToJson(level);
             }
@@ -550,7 +559,7 @@ public class WorldConfig extends SavedData {
             File configJson = WorldZombieroolPaths.getConfigJson(level);
             JsonObject json = new JsonObject();
             if (configJson.exists()) {
-                try (FileReader reader = new FileReader(configJson)) {
+                try (var reader = java.nio.file.Files.newBufferedReader(configJson.toPath(),java.nio.charset.StandardCharsets.UTF_8)) {
                     JsonObject existing = com.google.gson.JsonParser.parseReader(reader).getAsJsonObject();
                     if (existing != null) json = existing;
                 }
@@ -618,9 +627,20 @@ public class WorldConfig extends SavedData {
             json.addProperty("addonConfigNbt",getAddonConfig().toString());
             if (starterItemTag != null) json.addProperty("starterItemNbt", starterItemTag.toString());
 
-            try (FileWriter writer = new FileWriter(configJson)) {
-                ZombieroolGson.PRETTY.toJson(json, writer);
+            // Every editable Map Config field is exported as a structured JSON object.
+            var settings=new CompoundTag();saveEditable(settings);
+            var document=new JsonObject();document.addProperty("schemaVersion",2);
+            document.add("settings",net.minecraft.nbt.NbtOps.INSTANCE.convertTo(com.mojang.serialization.JsonOps.INSTANCE,settings));
+            document.add("atmosphere",net.minecraft.nbt.NbtOps.INSTANCE.convertTo(com.mojang.serialization.JsonOps.INSTANCE,me.cryo.zombierool.gameplay.MapAtmosphere.get(level).editor()));
+            java.nio.file.Path target=configJson.toPath();
+            if(configJson.exists()&&!json.has("settings")){
+                var backup=target.resolveSibling("settings.legacy-"+System.currentTimeMillis()+".json");
+                java.nio.file.Files.copy(target,backup);
             }
+            var temporary=target.resolveSibling(target.getFileName()+".tmp");
+            java.nio.file.Files.writeString(temporary,ZombieroolGson.PRETTY.toJson(document)+"\n",java.nio.charset.StandardCharsets.UTF_8);
+            try{java.nio.file.Files.move(temporary,target,java.nio.file.StandardCopyOption.REPLACE_EXISTING,java.nio.file.StandardCopyOption.ATOMIC_MOVE);}
+            catch(java.nio.file.AtomicMoveNotSupportedException e){java.nio.file.Files.move(temporary,target,java.nio.file.StandardCopyOption.REPLACE_EXISTING);}
         } catch (Exception e) {
             e.printStackTrace();
         }
